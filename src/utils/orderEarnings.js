@@ -1,4 +1,4 @@
-export const getCompletedOrderEarnings = (orders, serviceChargeRate = 0) =>
+export const getCompletedOrderEarnings = (orders) =>
   (Array.isArray(orders) ? orders : []).reduce((earnings, order) => {
     if (order.status !== "Delivered") return earnings;
 
@@ -6,6 +6,5 @@ export const getCompletedOrderEarnings = (orders, serviceChargeRate = 0) =>
     if (!Number.isFinite(totalPrice) || totalPrice < 0) return earnings;
 
     const totalCents = Math.round(totalPrice * 100);
-    const serviceChargeCents = Math.round(totalCents * serviceChargeRate);
-    return earnings + (totalCents - serviceChargeCents) / 100;
+    return earnings + totalCents / 100;
   }, 0);

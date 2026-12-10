@@ -25,7 +25,7 @@ const DashboardHero = () => {
         dispatch(getAllProductsShop(seller._id));
     }, [dispatch]);
 
-    const totalEarnings = getCompletedOrderEarnings(orders, 0.1);
+    const totalEarnings = getCompletedOrderEarnings(orders);
     const availableBalance = Number(seller?.availableBalance) || 0;
 
 
@@ -115,7 +115,7 @@ const DashboardHero = () => {
                             className={`${styles.productTitle} !text-[18px] leading-5 !font-[400] text-[#00000085]`}
                         >
                             Total Earnings{" "}
-                            <span className="text-[16px]">(delivered sales, after 10% service charge)</span>
+                            <span className="text-[16px]">(delivered product sales)</span>
                         </h3>
                     </div>
                     <h5 className="pt-2 pl-[36px] text-[22px] font-[500]">
