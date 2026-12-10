@@ -22,8 +22,9 @@ export const registerPushSubscription = async (authType = "user") => {
     const publicUrl = process.env.PUBLIC_URL || "";
     const registration = await navigator.serviceWorker.register(
       `${publicUrl}/sw.js`,
-      { scope: `${publicUrl}/` }
+      { scope: `${publicUrl}/`, updateViaCache: "none" }
     );
+    await registration.update();
     const permission = await Notification.requestPermission();
     if (permission !== "granted") {
       return;
