@@ -56,6 +56,10 @@ import "react-toastify/dist/ReactToastify.css";
 import { loadSeller, loadUser } from "./redux/actions/user";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import { registerPushSubscription } from "./utils/push";
+import {
+  initializeNativePushListeners,
+  registerNativePush,
+} from "./utils/nativePush";
 import ProtectedAdminRoute from "./routes/ProtectedAdminRoute";
 import SellerProtectedRoute from "./routes/SellerProtectedRoute";
 import { ShopHomePage } from "./ShopRoutes";
@@ -78,6 +82,7 @@ const App = () => {
   }
 
   useEffect(() => {
+    initializeNativePushListeners();
     Store.dispatch(loadUser());
     Store.dispatch(loadSeller());
     Store.dispatch(getAllProducts());
@@ -88,8 +93,10 @@ const App = () => {
   useEffect(() => {
     if (isAuthenticated) {
       registerPushSubscription("user");
+      registerNativePush("user");
     } else if (isSeller) {
       registerPushSubscription("shop");
+      registerNativePush("shop");
     }
   }, [isAuthenticated, isSeller]);
 

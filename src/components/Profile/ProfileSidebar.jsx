@@ -15,25 +15,32 @@ import { server } from "../../server";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import { clearUserToken } from "../../utils/authTokens";
+import { unregisterNativePush } from "../../utils/nativePush";
 
 const ProfileSidebar = ({ active, setActive }) => {
   const navigate = useNavigate();
 
   const { user } = useSelector((state) => state.user);
 
-  const logoutHandler = () => {
-    axios
-      .get(`${server}/user/logout`, { withCredentials: true })
-      .then((res) => {
-        clearUserToken();
-        toast.success(res.data.message);
-        window.location.reload(true);
-        navigate("/login");
-      })
-      .catch((error) => {
-        clearUserToken();
-        console.log(error.response.data.message);
+  const logoutHandler = async () => {
+    try {
+      await unregisterNativePush("user");
+    } catch (error) {
+      console.error("FCM token removal failed during logout", error);
+    }
+
+    try {
+      const { data } = await axios.get(`${server}/user/logout`, {
+        withCredentials: true,
       });
+      clearUserToken();
+      toast.success(data.message);
+      window.location.reload(true);
+      navigate("/login");
+    } catch (error) {
+      clearUserToken();
+      console.error("User logout failed", error);
+    }
   };
 
   return (

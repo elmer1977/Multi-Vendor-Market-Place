@@ -14,7 +14,11 @@ const urlBase64ToUint8Array = (base64String) => {
 };
 
 export const registerPushSubscription = async (authType = "user") => {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+  if (
+    window.cordova ||
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window)
+  ) {
     return;
   }
 

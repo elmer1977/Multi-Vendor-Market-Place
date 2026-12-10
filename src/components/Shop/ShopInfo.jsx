@@ -9,6 +9,7 @@ import styles from "../../styles/styles";
 import Loader from "../Layout/Loader";
 import { clearSellerToken } from "../../utils/authTokens";
 import { formatDate } from "../../utils/date";
+import { unregisterNativePush } from "../../utils/nativePush";
 
 
 
@@ -37,6 +38,12 @@ const ShopInfo = ({ isOwner }) => {
 
 
     const logoutHandler = async () => {
+        try {
+            await unregisterNativePush("shop");
+        } catch (error) {
+            console.error("FCM token removal failed during logout", error);
+        }
+
         try {
             await axios.get(`${server}/shop/logout`, {
                 withCredentials: true,
