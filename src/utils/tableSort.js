@@ -22,3 +22,25 @@ export const compareFormattedDates = (valueA, valueB) => {
   if (!Number.isFinite(dateB)) return 1;
   return dateA - dateB;
 };
+
+const accountRoleOrder = new Map([
+  ["super admin", 0],
+  ["admin", 1],
+  ["seller", 2],
+  ["customer", 3],
+]);
+
+export const compareAccountRoles = (valueA, valueB) => {
+  const roleA = String(valueA ?? "");
+  const roleB = String(valueB ?? "");
+  const orderA = accountRoleOrder.get(roleA.toLowerCase());
+  const orderB = accountRoleOrder.get(roleB.toLowerCase());
+
+  if (orderA !== undefined || orderB !== undefined) {
+    if (orderA === undefined) return 1;
+    if (orderB === undefined) return -1;
+    return orderA - orderB;
+  }
+
+  return roleA.localeCompare(roleB);
+};

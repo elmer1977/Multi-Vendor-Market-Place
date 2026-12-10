@@ -14,7 +14,10 @@ import axios from "axios";
 import { server } from "../../server";
 import { toast } from "react-toastify";
 import { formatDate } from "../../utils/date";
-import { compareFormattedDates } from "../../utils/tableSort";
+import {
+  compareAccountRoles,
+  compareFormattedDates,
+} from "../../utils/tableSort";
 
 const AllUsers = () => {
   const dispatch = useDispatch();
@@ -176,10 +179,10 @@ const AllUsers = () => {
     {
       field: "role",
       headerName: "Role",
-      type: "text",
+      type: "string",
       minWidth: 130,
       flex: 0.7,
-      sortable: true,
+      sortComparator: compareAccountRoles,
     },
     {
       field: "joinedAt",
