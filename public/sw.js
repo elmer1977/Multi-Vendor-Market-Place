@@ -11,10 +11,14 @@ self.addEventListener("push", function (event) {
 
   const options = {
     body: payload.body,
-    icon: "/favicon.ico",
-    badge: "/favicon.ico",
+    icon: new URL("favicon.ico", self.registration.scope).href,
+    badge: new URL("favicon.ico", self.registration.scope).href,
     data: {
-      url: payload.url || "/",
+      url:
+        payload.url ||
+        payload.data?.url ||
+        payload.notification?.click_action ||
+        "/",
       orderId: payload.orderId,
     },
   };
@@ -24,49 +28,26 @@ self.addEventListener("push", function (event) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  const appUrl = new URL(self.registration.scope);
+  const scopeUrl = new URL(self.registration.scope);
   const requestedUrl = new URL(
     event.notification.data?.url || "/",
-    appUrl.origin
+    scopeUrl
   );
-
-  if (requestedUrl.origin !== appUrl.origin) {
-    event.waitUntil(clients.openWindow(appUrl.href));
-    return;
-  }
+  const basePath = scopeUrl.pathname.replace(/\/+$/, "");
 
   let route = requestedUrl.hash
     ? requestedUrl.hash.slice(1)
     : requestedUrl.pathname;
-  if (!requestedUrl.hash && route.startsWith(appUrl.pathname)) {
-    route = route.slice(appUrl.pathname.length);
+  if (!requestedUrl.hash && basePath && route.startsWith(`${basePath}/`)) {
+    route = route.slice(basePath.length);
+  } else if (!requestedUrl.hash && route === basePath) {
+    route = "/";
   }
   if (requestedUrl.search) {
     route += requestedUrl.search;
   }
-  appUrl.hash = route.startsWith("/") ? route : `/${route}`;
 
-  event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then(
-      (windowClients) => {
-        const appClient = windowClients.find(
-          (client) => {
-            const clientUrl = new URL(client.url);
-            return (
-              clientUrl.origin === appUrl.origin &&
-              clientUrl.pathname.startsWith(
-                new URL(self.registration.scope).pathname
-              )
-            );
-          }
-        );
-        if (appClient) {
-          return appClient
-            .navigate(appUrl.href)
-            .then((client) => client && client.focus());
-        }
-        return clients.openWindow(appUrl.href);
-      }
-    )
-  );
+  const appUrl = new URL(scopeUrl.href);
+  appUrl.hash = route.startsWith("/") ? route : `/${route}`;
+  event.waitUntil(clients.openWindow(appUrl.href));
 });
