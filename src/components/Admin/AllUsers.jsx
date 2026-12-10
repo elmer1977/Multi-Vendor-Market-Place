@@ -220,7 +220,15 @@ const AllUsers = () => {
       type: "number",
       sortable: false,
       renderCell: (params) => (
-        <Button onClick={() => handleOpenEdit(params.row)}>
+        <Button
+          disabled={params.row.isProtectedAdmin && !isSuperAdmin}
+          title={
+            params.row.isProtectedAdmin && !isSuperAdmin
+              ? "Only the Super Admin can edit this account"
+              : "Edit account"
+          }
+          onClick={() => handleOpenEdit(params.row)}
+        >
           <AiOutlineEdit size={20} />
         </Button>
       ),
