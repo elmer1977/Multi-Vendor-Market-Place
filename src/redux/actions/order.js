@@ -9,7 +9,8 @@ export const getAllOrdersOfUser = (userId) => async (dispatch) => {
     });
 
     const { data } = await axios.get(
-      `${server}/order/get-all-orders/${userId}`
+      `${server}/order/get-all-orders/${userId}`,
+      { withCredentials: true }
     );
 
     dispatch({
@@ -19,7 +20,8 @@ export const getAllOrdersOfUser = (userId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: "getAllOrdersUserFailed",
-      payload: error.response.data.message,
+      payload:
+        error.response?.data?.message || error.message || "Unable to load orders",
     });
   }
 };
