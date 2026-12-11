@@ -26,6 +26,12 @@ const Payment = () => {
     const elements = useElements();
 
     useEffect(() => {
+        if (!user?.addresses?.length) {
+            toast.error("Save a delivery address in your profile before placing an order.");
+            navigate("/checkout");
+            return;
+        }
+
         const latestOrder = JSON.parse(localStorage.getItem("latestOrder"));
         if (!latestOrder?.cart?.length) {
             toast.error("Your cart is empty.");
@@ -52,7 +58,7 @@ const Payment = () => {
                 );
                 navigate("/checkout");
             });
-    }, [navigate]);
+    }, [navigate, user]);
 
     // Pay-pal
     const createOrder = (data, actions) => {

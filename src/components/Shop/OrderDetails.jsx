@@ -11,6 +11,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { formatPrice, getOrderItemPrice } from "../../utils/currency";
 import { formatDate } from "../../utils/date";
 
+const ORDER_STATUSES = [
+  "Pending",
+  "Processing",
+  "Transferred to delivery partner",
+  "Shipping",
+  "Received",
+  "On the way",
+  "Delivered",
+];
+
 const OrderDetails = () => {
   const { orders, isLoading } = useSelector((state) => state.order);
   const { seller } = useSelector((state) => state.seller);
@@ -26,6 +36,12 @@ const OrderDetails = () => {
   }, [dispatch]);
 
   const data = orders && orders.find((item) => item._id === id);
+  const currentStatusIndex = ORDER_STATUSES.indexOf(data?.status);
+  const nextStatus = ORDER_STATUSES[currentStatusIndex + 1];
+  const canUpdateStatus =
+    data?.status === "Processing refund"
+      ? status === "Refund Success"
+      : status === nextStatus;
 
   useEffect(() => {
     if (data?.status) {
@@ -67,6 +83,24 @@ const OrderDetails = () => {
       .catch((error) => {
         toast.error(error.response?.data?.message || "Unable to update order status");
       });
+  };
+
+  const sellerCancelOrderHandler = async () => {
+    if (!window.confirm("Cancel this pending order? The stock will be restored.")) {
+      return;
+    }
+
+    try {
+      const { data: response } = await axios.put(
+        `${server}/order/seller-cancel-order/${id}`,
+        {},
+        { withCredentials: true }
+      );
+      toast.success(response.message);
+      dispatch(getAllOrdersOfShop(seller._id));
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to cancel order");
+    }
   };
 
   return (
@@ -161,33 +195,26 @@ const OrderDetails = () => {
             onChange={(e) => setStatus(e.target.value)}
             className="w-[200px] mt-2 border h-[35px] rounded-[5px]"
           >
-            {[
-              "Pending",
-              "Processing",
-              "Transferred to delivery partner",
-              "Shipping",
-              "Received",
-              "On the way",
-              "Delivered",
-            ]
-              .slice(
-                [
-                  "Pending",
-                  "Processing",
-                  "Transferred to delivery partner",
-                  "Shipping",
-                  "Received",
-                  "On the way",
-                  "Delivered",
-                ].indexOf(data?.status)
-              )
-              .map((option, index) => (
-                <option value={option} key={index}>
-                  {option}
-                </option>
-              ))}
+            {ORDER_STATUSES.map((option) => (
+              <option
+                value={option}
+                key={option}
+                disabled={option !== data?.status && option !== nextStatus}
+              >
+                {option}
+              </option>
+            ))}
           </select>
         )}
+      {data?.status === "Pending" && (
+        <button
+          type="button"
+          onClick={sellerCancelOrderHandler}
+          className={`${styles.button} mt-5 ml-3 !bg-red-600 !rounded-[4px] text-white font-[600] !h-[45px] text-[18px]`}
+        >
+          Cancel Order
+        </button>
+      )}
 
       {data?.status === "Processing refund" ||
       data?.status === "Refund Success" ? (
@@ -209,10 +236,12 @@ const OrderDetails = () => {
       ) : null}
 
       {data?.status === "Cancelled" ? (
-        <p className="mt-3 text-red-600">This order was cancelled by the customer.</p>
+        <p className="mt-3 text-red-600">This order has been cancelled.</p>
       ) : (
-        <div
-          className={`${styles.button} mt-5 !bg-[#FCE1E6] !rounded-[4px] text-[#E94560] font-[600] !h-[45px] text-[18px]`}
+        <button
+          type="button"
+          disabled={!canUpdateStatus}
+          className={`${styles.button} mt-5 !bg-[#FCE1E6] !rounded-[4px] text-[#E94560] font-[600] !h-[45px] text-[18px] disabled:cursor-not-allowed disabled:opacity-50`}
           onClick={
             data?.status !== "Processing refund"
               ? orderUpdateHandler
@@ -220,7 +249,7 @@ const OrderDetails = () => {
           }
         >
           Update Status
-        </div>
+        </button>
       )}
     </div>
   );

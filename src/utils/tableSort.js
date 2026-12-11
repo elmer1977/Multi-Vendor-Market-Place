@@ -23,6 +23,37 @@ export const compareFormattedDates = (valueA, valueB) => {
   return dateA - dateB;
 };
 
+const orderStatusOrder = [
+  "Pending",
+  "Processing",
+  "Transferred to delivery partner",
+  "Shipping",
+  "Received",
+  "On the way",
+  "Delivered",
+  "Processing refund",
+  "Refund Success",
+];
+const orderStatusRanks = new Map(
+  orderStatusOrder.map((status, index) => [status, index])
+);
+
+export const compareOrderStatuses = (valueA, valueB) => {
+  const statusA = String(valueA ?? "");
+  const statusB = String(valueB ?? "");
+  const rankA =
+    statusA === "Cancelled"
+      ? orderStatusOrder.length + 1
+      : orderStatusRanks.get(statusA) ?? orderStatusOrder.length;
+  const rankB =
+    statusB === "Cancelled"
+      ? orderStatusOrder.length + 1
+      : orderStatusRanks.get(statusB) ?? orderStatusOrder.length;
+
+  if (rankA !== rankB) return rankA - rankB;
+  return statusA.localeCompare(statusB);
+};
+
 const accountRoleOrder = new Map([
   ["super admin", 0],
   ["admin", 1],

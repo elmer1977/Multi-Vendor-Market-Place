@@ -77,22 +77,72 @@ const AllUsers = () => {
     setName(user.name);
     setEmail(user.email);
     setPhoneNumber(user.phoneNumber || "");
-    setAddress(user.address || "");
-    setZipCode(user.zipCode || "");
+    const savedAddress = user.addresses?.[0];
+    setAddress(
+      user.address ||
+        [savedAddress?.address1, savedAddress?.address2, savedAddress?.city, savedAddress?.country]
+          .filter(Boolean)
+          .join(", ")
+    );
+    setZipCode(user.zipCode || savedAddress?.zipCode || "");
     setDescription(user.description || "");
-    setRole(user.entityType === "seller" ? "user" : user.actualRole || "user");
+    setRole(
+      user.entityType === "seller"
+        ? "Seller"
+        : user.actualRole === "Admin"
+          ? "Admin"
+          : "user"
+    );
     setOpenEdit(true);
   };
 
   const handleUpdate = async () => {
     try {
       const isSeller = selectedUser.entityType === "seller";
+      const targetType = role === "Seller" ? "seller" : "customer";
+      const currentType = isSeller ? "seller" : "customer";
+      const isConverting =
+        selectedUser.actualRole !== "Admin" &&
+        targetType !== currentType;
+      if (isConverting) {
+        const conversionDescription =
+          targetType === "seller"
+            ? "Convert this customer account to a seller? A seller address, phone number, and ZIP code are required."
+            : "Convert this seller account to a customer? Sellers with products, orders, financial records, or withdrawal history cannot be converted.";
+        if (!window.confirm(conversionDescription)) {
+          return;
+        }
+
+        await axios.put(
+          `${server}/user/admin/convert-account/${selectedUser.entityId}`,
+          {
+            sourceType: selectedUser.entityType,
+            targetType,
+            name,
+            email,
+            phoneNumber,
+            address,
+            zipCode,
+            description,
+          },
+          { withCredentials: true }
+        );
+        toast.success(
+          targetType === "seller"
+            ? "Customer converted to seller. The new seller must sign in again."
+            : "Seller converted to customer. The new customer must sign in again."
+        );
+        setOpenEdit(false);
+        refreshUsers();
+        return;
+      }
+
       const updatePath = isSeller
         ? `/shop/admin/update-seller/${selectedUser.entityId}`
         : `/user/admin/update-user/${selectedUser.entityId}`;
       const updates = isSeller
         ? { name, email, phoneNumber, address, zipCode, description }
-        : { name, email, phoneNumber, role };
+        : { name, email, phoneNumber };
       await axios.put(`${server}${updatePath}`, updates, {
         withCredentials: true,
       });
@@ -275,6 +325,7 @@ const AllUsers = () => {
         address: item.address || "",
         zipCode: item.zipCode || "",
         description: item.description || "",
+        addresses: item.addresses || [],
         joinedAt: formatDate(item.createdAt),
       });
     });
@@ -379,7 +430,7 @@ const AllUsers = () => {
                   placeholder="Phone Number"
                   className="w-full px-3 py-2 border border-gray-300 rounded"
                 />
-                {selectedUser?.entityType === "seller" ? (
+                {role === "Seller" && selectedUser?.actualRole !== "Admin" && (
                   <>
                     <input
                       type="text"
@@ -402,27 +453,38 @@ const AllUsers = () => {
                       className="w-full px-3 py-2 border border-gray-300 rounded"
                     />
                   </>
-                ) : selectedUser?.isProtectedAdmin ? (
+                )}
+                {selectedUser?.actualRole === "Admin" ? (
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
                       Role
                     </label>
                     <input
                       type="text"
-                      value="Super Admin"
+                      value={selectedUser?.isProtectedAdmin ? "Super Admin" : "Admin"}
                       disabled
                       className="w-full px-3 py-2 border border-gray-300 rounded bg-gray-100"
                     />
                   </div>
                 ) : (
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
-                  >
-                    <option value="user">Customer</option>
-                    <option value="Admin">Admin</option>
-                  </select>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">
+                      Account type
+                    </label>
+                    <select
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded"
+                    >
+                      <option value="user">Customer</option>
+                      <option value="Seller">Seller</option>
+                    </select>
+                    {role === "Seller" && (
+                      <p className="mt-1 text-xs text-gray-600">
+                        Seller accounts need an address, phone number, and ZIP code.
+                      </p>
+                    )}
+                  </div>
                 )}
                 <div className="flex justify-end gap-3">
                   <button

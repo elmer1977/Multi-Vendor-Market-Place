@@ -9,11 +9,14 @@ const ForgotPasswordPage = () => {
   const isShop = location.pathname.startsWith("/shop");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const [activationRequired, setActivationRequired] = useState(false);
+  const [isResendingActivation, setIsResendingActivation] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setLoading(true);
+    setActivationRequired(false);
 
     try {
       const res = await axios.post(
@@ -24,9 +27,30 @@ const ForgotPasswordPage = () => {
       toast.success(res.data.message);
       setEmail("");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Something went wrong");
+      if (err.response?.data?.code === "ACCOUNT_NOT_ACTIVATED") {
+        setActivationRequired(true);
+        toast.error(err.response.data.message);
+      } else {
+        toast.error(err.response?.data?.message || "Something went wrong");
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendActivation = async () => {
+    setIsResendingActivation(true);
+
+    try {
+      const res = await axios.post(
+        `${server}/${isShop ? "shop" : "user"}/resend-activation`,
+        { email }
+      );
+      toast.success(res.data.message);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not resend activation email.");
+    } finally {
+      setIsResendingActivation(false);
     }
   };
 
@@ -52,11 +76,32 @@ const ForgotPasswordPage = () => {
                   required
                   placeholder="Enter your email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setActivationRequired(false);
+                  }}
                   className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                 />
               </div>
             </div>
+
+            {activationRequired && (
+              <div className="text-center">
+                <p className="text-sm text-gray-700 mb-2">
+                  This {isShop ? "seller " : ""}account is not activated yet.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResendActivation}
+                  disabled={isResendingActivation || !email}
+                  className="font-medium text-blue-600 hover:text-blue-500 disabled:text-gray-400"
+                >
+                  {isResendingActivation
+                    ? "Sending activation email..."
+                    : "Resend activation link"}
+                </button>
+              </div>
+            )}
 
             <button
               type="submit"
@@ -68,7 +113,7 @@ const ForgotPasswordPage = () => {
 
             <div className="text-center">
               <Link
-                to="/login"
+                to={isShop ? "/shop-login" : "/login"}
                 className="text-blue-600 hover:text-blue-500"
               >
                 Back to Login

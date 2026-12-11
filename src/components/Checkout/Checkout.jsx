@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import styles from "../../styles/styles";
 import { Country, State } from "country-state-city";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
 import { toast } from "react-toastify";
@@ -10,6 +10,7 @@ import { calculateCartTotals, formatPrice } from "../../utils/currency";
 const Checkout = () => {
     const { user } = useSelector((state) => state.user);
     const { cart } = useSelector((state) => state.cart);
+    const hasSavedAddress = Boolean(user?.addresses?.length);
     const [country, setCountry] = useState("");
     const [city, setCity] = useState("");
     const [userInfo, setUserInfo] = useState(false);
@@ -51,6 +52,11 @@ const Checkout = () => {
             return;
         }
 
+        if (!hasSavedAddress) {
+            toast.error("Save a delivery address in your profile before continuing.");
+            return;
+        }
+
         if (address1 === "" || address2 === "" || zipCode === null || country === "" || city === "") {
             toast.error("Please choose your delivery address!")
         } else {
@@ -82,6 +88,20 @@ const Checkout = () => {
         <div className="w-full flex flex-col items-center py-8">
             <div className="w-[90%] 1000px:w-[70%] block 800px:flex">
                 <div className="w-full 800px:w-[65%]">
+                    {!hasSavedAddress && (
+                        <div
+                            role="alert"
+                            className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-900"
+                        >
+                            Add a saved delivery address to your account before placing an order.{" "}
+                            <Link
+                                to="/profile"
+                                className="font-semibold underline"
+                            >
+                                Go to your profile
+                            </Link>
+                        </div>
+                    )}
                     <ShippingInfo
                         user={user}
                         country={country}
@@ -107,12 +127,14 @@ const Checkout = () => {
                     />
                 </div>
             </div>
-            <div
-                className={`${styles.button} w-[150px] 800px:w-[280px] mt-10`}
+            <button
+                type="button"
+                disabled={!hasSavedAddress}
+                className={`${styles.button} w-[150px] 800px:w-[280px] mt-10 disabled:cursor-not-allowed disabled:opacity-50`}
                 onClick={paymentSubmit}
             >
                 <h5 className="text-white">Go to Payment</h5>
-            </div>
+            </button>
         </div>
     );
 };

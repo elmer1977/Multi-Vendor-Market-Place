@@ -9,7 +9,10 @@ import { formatPrice } from "../../utils/currency";
 import { getAllProductsShop } from "../../redux/actions/product";
 import { Button } from "@material-ui/core";
 import FilterableDataGrid from "../common/FilterableDataGrid";
-import { compareNumericValues } from "../../utils/tableSort";
+import {
+    compareNumericValues,
+    compareOrderStatuses,
+} from "../../utils/tableSort";
 import { getCompletedOrderEarnings } from "../../utils/orderEarnings";
 import { compareFormattedDates } from "../../utils/tableSort";
 import { formatDate } from "../../utils/date";
@@ -19,6 +22,9 @@ const DashboardHero = () => {
     const { orders } = useSelector((state) => state.order);
     const { seller } = useSelector((state) => state.seller);
     const { products } = useSelector((state) => state.products);
+    const [sortModel, setSortModel] = useState([
+        { field: "status", sort: "asc" },
+    ]);
 
     useEffect(() => {
         dispatch(getAllOrdersOfShop(seller._id));
@@ -38,6 +44,7 @@ const DashboardHero = () => {
             minWidth: 130,
             flex: 0.7,
             sortable: true,
+            sortComparator: compareOrderStatuses,
             cellClassName: (params) => {
                 return params.getValue(params.id, "status") === "Delivered"
                     ? "greenColor"
@@ -172,6 +179,8 @@ const DashboardHero = () => {
                     pageSize={10}
                     disableSelectionOnClick
                     autoHeight
+                    sortModel={sortModel}
+                    onSortModelChange={setSortModel}
                 />
             </div>
         </div>

@@ -13,6 +13,9 @@ const ResetPasswordPage = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [activationRequired, setActivationRequired] = useState(false);
+  const [isResendingActivation, setIsResendingActivation] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -39,9 +42,30 @@ const ResetPasswordPage = () => {
         navigate(isShop ? "/shop-login" : "/login");
       }, 1500);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Something went wrong");
+      if (err.response?.data?.code === "ACCOUNT_NOT_ACTIVATED") {
+        setActivationRequired(true);
+        toast.error(err.response.data.message);
+      } else {
+        toast.error(err.response?.data?.message || "Something went wrong");
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendActivation = async () => {
+    setIsResendingActivation(true);
+
+    try {
+      const res = await axios.post(
+        `${server}/${isShop ? "shop" : "user"}/resend-activation`,
+        { email }
+      );
+      toast.success(res.data.message);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not resend activation email.");
+    } finally {
+      setIsResendingActivation(false);
     }
   };
 
@@ -56,6 +80,34 @@ const ResetPasswordPage = () => {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
           <form className="space-y-6" onSubmit={handleSubmit}>
+            {activationRequired && (
+              <div className="space-y-3 text-center">
+                <p className="text-sm text-gray-700">
+                  This {isShop ? "seller " : ""}account is not activated yet.
+                  Enter your email to receive a new activation link.
+                </p>
+                <input
+                  type="email"
+                  required
+                  aria-label="Email address"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                />
+                <button
+                  type="button"
+                  onClick={handleResendActivation}
+                  disabled={isResendingActivation || !email}
+                  className="font-medium text-blue-600 hover:text-blue-500 disabled:text-gray-400"
+                >
+                  {isResendingActivation
+                    ? "Sending activation email..."
+                    : "Resend activation link"}
+                </button>
+              </div>
+            )}
+
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 New Password
@@ -96,7 +148,7 @@ const ResetPasswordPage = () => {
 
             <div className="text-center">
               <Link
-                to="/login"
+                to={isShop ? "/shop-login" : "/login"}
                 className="text-blue-600 hover:text-blue-500"
               >
                 Back to Login

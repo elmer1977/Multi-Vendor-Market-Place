@@ -1,14 +1,17 @@
 import { Button } from "@material-ui/core";
 import FilterableDataGrid from "../common/FilterableDataGrid";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import Loader from "../Layout/Loader";
 import { getAllOrdersOfShop } from "../../redux/actions/order";
 import { formatPrice } from "../../utils/currency";
 import { AiOutlineArrowRight } from "react-icons/ai";
-import { compareNumericValues } from "../../utils/tableSort";
-import { compareFormattedDates } from "../../utils/tableSort";
+import {
+    compareNumericValues,
+    compareFormattedDates,
+    compareOrderStatuses,
+} from "../../utils/tableSort";
 import { formatDate } from "../../utils/date";
 
 const AllOrders = () => {
@@ -16,6 +19,9 @@ const AllOrders = () => {
     const { seller } = useSelector((state) => state.seller);
 
     const dispatch = useDispatch();
+    const [sortModel, setSortModel] = useState([
+        { field: "status", sort: "asc" },
+    ]);
 
     useEffect(() => {
         dispatch(getAllOrdersOfShop(seller._id));
@@ -30,6 +36,7 @@ const AllOrders = () => {
             minWidth: 130,
             flex: 0.7,
             sortable: true,
+            sortComparator: compareOrderStatuses,
             cellClassName: (params) => {
                 return params.getValue(params.id, "status") === "Delivered"
                     ? "greenColor"
@@ -106,6 +113,8 @@ const AllOrders = () => {
                         pageSize={10}
                         disableSelectionOnClick
                         autoHeight
+                        sortModel={sortModel}
+                        onSortModelChange={setSortModel}
                     />
                 </div>
             )}
