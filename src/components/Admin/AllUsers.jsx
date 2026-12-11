@@ -505,7 +505,7 @@ const AllUsers = () => {
                     )}
                   </div>
                 )}
-                {isSuperAdmin && selectedUser?.actualRole !== "Admin" && (
+                {isSuperAdmin && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
                       Set new password
