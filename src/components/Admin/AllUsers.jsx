@@ -36,6 +36,7 @@ const AllUsers = () => {
   const [description, setDescription] = useState("");
   const [role, setRole] = useState("user");
   const [password, setPassword] = useState("");
+  const [newAccountPassword, setNewAccountPassword] = useState("");
   const [avatar, setAvatar] = useState(null);
 
   useEffect(() => {
@@ -74,6 +75,7 @@ const AllUsers = () => {
 
   const handleOpenEdit = (user) => {
     setSelectedUser(user);
+    setNewAccountPassword("");
     setName(user.name);
     setEmail(user.email);
     setPhoneNumber(user.phoneNumber || "");
@@ -104,6 +106,20 @@ const AllUsers = () => {
       const isConverting =
         selectedUser.actualRole !== "Admin" &&
         targetType !== currentType;
+      const targetEntityType = targetType === "seller" ? "seller" : "user";
+      const updateAccountPassword = async (entityType) => {
+        if (!newAccountPassword) return;
+        await axios.put(
+          `${server}/user/admin/set-account-password`,
+          {
+            entityType,
+            entityId: selectedUser.entityId,
+            password: newAccountPassword,
+          },
+          { withCredentials: true }
+        );
+      };
+
       if (isConverting) {
         const conversionDescription =
           targetType === "seller"
@@ -127,6 +143,7 @@ const AllUsers = () => {
           },
           { withCredentials: true }
         );
+        await updateAccountPassword(targetEntityType);
         toast.success(
           targetType === "seller"
             ? "Customer converted to seller. The new seller must sign in again."
@@ -146,8 +163,10 @@ const AllUsers = () => {
       await axios.put(`${server}${updatePath}`, updates, {
         withCredentials: true,
       });
+      await updateAccountPassword(isSeller ? "seller" : "user");
       toast.success(isSeller ? "Seller updated successfully" : "User updated successfully");
       setOpenEdit(false);
+      setNewAccountPassword("");
       refreshUsers();
     } catch (error) {
       toast.error(error.response?.data?.message || "Update failed");
@@ -484,6 +503,25 @@ const AllUsers = () => {
                         Seller accounts need an address, phone number, and ZIP code.
                       </p>
                     )}
+                  </div>
+                )}
+                {isSuperAdmin && selectedUser?.actualRole !== "Admin" && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">
+                      Set new password
+                    </label>
+                    <input
+                      type="password"
+                      value={newAccountPassword}
+                      onChange={(e) => setNewAccountPassword(e.target.value)}
+                      minLength={6}
+                      autoComplete="new-password"
+                      placeholder="Leave blank to keep current password"
+                      className="w-full px-3 py-2 border border-gray-300 rounded"
+                    />
+                    <p className="mt-1 text-xs text-gray-600">
+                      If entered, this password will be applied when you save.
+                    </p>
                   </div>
                 )}
                 <div className="flex justify-end gap-3">
