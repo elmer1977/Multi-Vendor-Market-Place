@@ -51,6 +51,12 @@ const AllUsers = () => {
       account.isProtectedAdmin &&
       String(account._id) === String(currentUser?._id)
   );
+  const canChangeSelectedAccountPassword =
+    isSuperAdmin ||
+    (currentUser?.role === "Admin" &&
+      selectedUser &&
+      !selectedUser.isProtectedAdmin &&
+      String(currentUser._id) !== String(selectedUser.entityId));
 
   const handleDelete = async (record) => {
     if (record?.isProtectedAdmin) {
@@ -505,7 +511,7 @@ const AllUsers = () => {
                     )}
                   </div>
                 )}
-                {isSuperAdmin && (
+                {canChangeSelectedAccountPassword && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
                       Set new password
