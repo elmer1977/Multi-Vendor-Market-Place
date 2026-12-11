@@ -23,6 +23,7 @@ import { formatPrice } from "../../utils/currency";
 import {
     compareFormattedDates,
     compareNumericValues,
+    compareOrderStatuses,
 } from "../../utils/tableSort";
 import { formatDate } from "../../utils/date";
 
@@ -220,6 +221,9 @@ const AllOrders = () => {
 
     const { orders } = useSelector((state) => state.order);
     const dispatch = useDispatch();
+    const [sortModel, setSortModel] = useState([
+        { field: "status", sort: "asc" },
+    ]);
 
     useEffect(() => {
         dispatch(getAllOrdersOfUser(user._id));
@@ -237,6 +241,7 @@ const AllOrders = () => {
             minWidth: 130,
             flex: 0.7,
             sortable: true,
+            sortComparator: compareOrderStatuses,
             cellClassName: (params) => {
                 return params.getValue(params.id, "status") === "Delivered"
                     ? "greenColor"
@@ -311,6 +316,8 @@ const AllOrders = () => {
                     pageSize={10}
                     disableSelectionOnClick
                     autoHeight
+                    sortModel={sortModel}
+                    onSortModelChange={setSortModel}
                 />
 
             </div>

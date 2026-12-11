@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import AdminHeader from "../components/Layout/AdminHeader";
 import AdminSideBar from "../components/Admin/Layout/AdminSideBar";
 import FilterableDataGrid from "../components/common/FilterableDataGrid";
@@ -9,6 +9,7 @@ import { formatDate } from "../utils/date";
 import {
   compareFormattedDates,
   compareNumericValues,
+  compareOrderStatuses,
 } from "../utils/tableSort";
 
 const AdminDashboardOrders = () => {
@@ -17,6 +18,9 @@ const AdminDashboardOrders = () => {
   const { adminOrders, adminOrderLoading } = useSelector(
     (state) => state.order
   );
+  const [sortModel, setSortModel] = useState([
+    { field: "status", sort: "asc" },
+  ]);
 
   useEffect(() => {
     dispatch(getAllOrdersOfAdmin());
@@ -30,6 +34,7 @@ const AdminDashboardOrders = () => {
       headerName: "Status",
       minWidth: 130,
       flex: 0.7,
+      sortComparator: compareOrderStatuses,
       cellClassName: (params) => {
         return params.getValue(params.id, "status") === "Delivered"
           ? "greenColor"
@@ -90,6 +95,8 @@ const AdminDashboardOrders = () => {
                 pageSize={4}
                 disableSelectionOnClick
                 autoHeight
+                sortModel={sortModel}
+                onSortModelChange={setSortModel}
               />
             </div>
           </div>

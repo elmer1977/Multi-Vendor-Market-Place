@@ -14,6 +14,7 @@ import { formatDate } from "../../utils/date";
 import {
   compareFormattedDates,
   compareNumericValues,
+  compareOrderStatuses,
 } from "../../utils/tableSort";
 import { getCompletedOrderEarnings } from "../../utils/orderEarnings";
 
@@ -24,6 +25,9 @@ const AdminDashboardMain = () => {
     (state) => state.order
   );
   const { sellers } = useSelector((state) => state.seller);
+  const [sortModel, setSortModel] = useState([
+    { field: "status", sort: "asc" },
+  ]);
 
   useEffect(() => {
     dispatch(getAllOrdersOfAdmin());
@@ -40,6 +44,7 @@ const AdminDashboardMain = () => {
       headerName: "Status",
       minWidth: 130,
       flex: 0.7,
+      sortComparator: compareOrderStatuses,
       cellClassName: (params) => {
         return params.getValue(params.id, "status") === "Delivered"
           ? "greenColor"
@@ -159,6 +164,8 @@ const AdminDashboardMain = () => {
               pageSize={4}
               disableSelectionOnClick
               autoHeight
+              sortModel={sortModel}
+              onSortModelChange={setSortModel}
             />
           </div>
         </div>
