@@ -6,6 +6,7 @@ import { useSelector } from "react-redux";
 import { useEffect } from "react";
 import { toast } from "react-toastify";
 import { calculateCartTotals, formatPrice } from "../../utils/currency";
+import SearchableSelect from "../common/SearchableSelect";
 
 const Checkout = () => {
     const { user } = useSelector((state) => state.user);
@@ -204,42 +205,35 @@ const ShippingInfo = ({
                     </div>
                 </div>
 
-                <div className="w-full flex pb-3">
-                    <div className="w-[50%]">
-                        <label className="block pb-2">Country</label>
-                        <select
-                            className="w-[95%] border h-[40px] rounded-[5px]"
+                <div className="w-full block 800px:flex pb-3 gap-3">
+                    <div className="w-full 800px:w-[50%] pb-3 800px:pb-0">
+                        <SearchableSelect
+                            id="shipping-country"
+                            label="Country"
+                            placeholder="Search countries"
+                            options={Country.getAllCountries().map((item) => ({
+                                value: item.isoCode,
+                                label: item.name,
+                            }))}
                             value={country}
-                            onChange={(e) => setCountry(e.target.value)}
-                        >
-                            <option className="block pb-2" value="">
-                                Choose your country
-                            </option>
-                            {Country &&
-                                Country.getAllCountries().map((item) => (
-                                    <option key={item.isoCode} value={item.isoCode}>
-                                        {item.name}
-                                    </option>
-                                ))}
-                        </select>
+                            onChange={(value) => {
+                                setCountry(value);
+                                setCity("");
+                            }}
+                        />
                     </div>
-                    <div className="w-[50%]">
-                        <label className="block pb-2">Province</label>
-                        <select
-                            className="w-[95%] border h-[40px] rounded-[5px]"
+                    <div className="w-full 800px:w-[50%]">
+                        <SearchableSelect
+                            id="shipping-province"
+                            label="Province"
+                            placeholder={country ? "Search provinces" : "Choose a country first"}
+                            options={State.getStatesOfCountry(country).map((item) => ({
+                                value: item.isoCode,
+                                label: item.name,
+                            }))}
                             value={city}
-                            onChange={(e) => setCity(e.target.value)}
-                        >
-                            <option className="block pb-2" value="">
-                                Choose your province
-                            </option>
-                            {State &&
-                                State.getStatesOfCountry(country).map((item) => (
-                                    <option key={item.isoCode} value={item.isoCode}>
-                                        {item.name}
-                                    </option>
-                                ))}
-                        </select>
+                            onChange={setCity}
+                        />
                     </div>
                 </div>
 

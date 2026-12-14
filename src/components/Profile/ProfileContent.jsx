@@ -18,6 +18,7 @@ import { MdTrackChanges } from "react-icons/md";
 import { toast } from "react-toastify";
 import axios from 'axios';
 import { Country, State } from "country-state-city";
+import SearchableSelect from "../common/SearchableSelect";
 import { getAllOrdersOfUser } from '../../redux/actions/order';
 import { formatPrice } from "../../utils/currency";
 import {
@@ -678,8 +679,13 @@ const Address = () => {
 
             {
                 open && (
-                    <div className="fixed w-full h-screen bg-[#0000004b] top-0 left-0 flex items-center justify-center ">
-                        <div className="w-[35%] h-[80vh] bg-white rounded shadow relative overflow-y-scroll">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0000004b] p-4">
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="add-address-title"
+                            className="w-full max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto rounded bg-white shadow"
+                        >
                             <div className="w-full flex justify-end p-3">
                                 <RxCross1
                                     size={30}
@@ -687,82 +693,61 @@ const Address = () => {
                                     onClick={() => setOpen(false)}
                                 />
                             </div>
-                            <h1 className="text-center text-[25px] font-Poppins">
+                            <h1 id="add-address-title" className="text-center text-[25px] font-Poppins">
                                 Add New Address
                             </h1>
-                            <div className='w-full'>
-                                <form aria-required onSubmit={handleSubmit} className="w-full">
-                                    <div className="w-full block p-4">
+                            <div className="w-full">
+                                <form onSubmit={handleSubmit} className="w-full">
+                                    <div className="w-full p-4 sm:p-6">
                                         <div className="w-full pb-2">
-                                            <label className="block pb-2">Country</label>
-                                            <select
-                                                name=""
-                                                id=""
+                                            <SearchableSelect
+                                                id="address-country"
+                                                label="Country"
+                                                placeholder="Search countries"
+                                                options={Country.getAllCountries().map((item) => ({
+                                                    value: item.isoCode,
+                                                    label: item.name,
+                                                }))}
                                                 value={country}
-                                                onChange={(e) => setCountry(e.target.value)}
-                                                className="w-[95%] border h-[40px] rounded-[5px]"
-                                            >
-                                                <option value=""
-                                                    className='bloc border pb-2'
-                                                >
-                                                    Choose your contry
-                                                </option>
-                                                {
-                                                    Country &&
-                                                    Country.getAllCountries().map((item) => (
-                                                        <option
-                                                            className="block pb-2"
-                                                            key={item.isoCode}
-                                                            value={item.isoCode}
-                                                        >
-                                                            {item.name}
-                                                        </option>
-                                                    ))}
-                                            </select>
+                                                onChange={(value) => {
+                                                    setCountry(value);
+                                                    setCity("");
+                                                }}
+                                                required
+                                            />
                                         </div>
 
-                                        {/* City */}
                                         <div className="w-full pb-2">
-                                            <label className="block pb-2">Choose your province</label>
-                                            <select
-                                                name=""
-                                                id=""
+                                            <SearchableSelect
+                                                id="address-province"
+                                                label="Province"
+                                                placeholder={country ? "Search provinces" : "Choose a country first"}
+                                                options={State.getStatesOfCountry(country).map((item) => ({
+                                                    value: item.isoCode,
+                                                    label: item.name,
+                                                }))}
                                                 value={city}
-                                                onChange={(e) => setCity(e.target.value)}
-                                                className="w-[95%] border h-[40px] rounded-[5px]"
-                                            >
-                                                <option value="" className="block border pb-2">
-                                                    choose your province
-                                                </option>
-                                                {State &&
-                                                    State.getStatesOfCountry(country).map((item) => (
-                                                        <option
-                                                            className="block pb-2"
-                                                            key={item.isoCode}
-                                                            value={item.isoCode}
-                                                        >
-                                                            {item.name}
-                                                        </option>
-                                                    ))}
-                                            </select>
+                                                onChange={setCity}
+                                                required
+                                            />
                                         </div>
 
-                                        {/* Address 1 */}
                                         <div className="w-full pb-2">
-                                            <label className="block pb-2">Address 1</label>
+                                            <label htmlFor="address-line-1" className="block pb-2">Address Line 1</label>
                                             <input
-                                                type="address"
+                                                id="address-line-1"
+                                                type="text"
                                                 className={`${styles.input}`}
                                                 required
                                                 value={address1}
                                                 onChange={(e) => setAddress1(e.target.value)}
                                             />
                                         </div>
-                                        {/* Address 2 */}
                                         <div className="w-full pb-2">
-                                            <label className="block pb-2">Address 2</label>
+                                            <label htmlFor="address-line-2" className="block pb-2">Address Line 2</label>
                                             <input
-                                                type="address"
+                                                id="address-line-2"
+                                                type="text"
                                                 className={`${styles.input}`}
                                                 required
                                                 value={address2}
@@ -771,9 +756,11 @@ const Address = () => {
                                         </div>
 
                                         <div className="w-full pb-2">
-                                            <label className="block pb-2">Zip Code</label>
+                                            <label htmlFor="address-zip-code" className="block pb-2">ZIP Code</label>
                                             <input
-                                                type="number"
+                                                id="address-zip-code"
+                                                type="text"
+                                                inputMode="numeric"
                                                 className={`${styles.input}`}
                                                 required
                                                 value={zipCode}
@@ -782,22 +769,19 @@ const Address = () => {
                                         </div>
 
                                         <div>
-                                            <label className='block pb-2'>Address Type</label>
-                                            <select name="" id=""
+                                            <label htmlFor="address-type" className="block pb-2">Address Type</label>
+                                            <select
+                                                id="address-type"
                                                 value={addressType}
                                                 onChange={(e) => setAddressType(e.target.value)}
-                                                className='w-[95%] border h-[40px]  rounded-[5px]'
+                                                className="w-full border h-[44px] rounded-[5px] px-2"
+                                                required
                                             >
-                                                <option value=""
-                                                    className='block border pb-2'
-                                                >
-                                                    Choose Yoour Address Type
-                                                </option>
+                                                <option value="">Choose an address type</option>
                                                 {
                                                     addressTypeData &&
                                                     addressTypeData.map((item) => (
                                                         <option
-                                                            className='block pb-2'
                                                             key={item.name}
                                                             value={item.name}
                                                         >
@@ -810,9 +794,8 @@ const Address = () => {
                                         <div className=" w-full pb-2">
                                             <input
                                                 type="submit"
-                                                className={`${styles.input} mt-5 cursor-pointer`}
-                                                required
-                                                readOnly
+                                                value="Save Address"
+                                                className={`${styles.input} mt-5 h-11 cursor-pointer`}
                                             />
                                         </div>
 
