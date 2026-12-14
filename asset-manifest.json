@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/Multi-Vendor-Market-Place/static/css/main.42010cad.css",
-    "main.js": "/Multi-Vendor-Market-Place/static/js/main.d9670e23.js",
+    "main.css": "/Multi-Vendor-Market-Place/static/css/main.db9dcf01.css",
+    "main.js": "/Multi-Vendor-Market-Place/static/js/main.8f37a0ef.js",
     "static/js/787.cda612ba.chunk.js": "/Multi-Vendor-Market-Place/static/js/787.cda612ba.chunk.js",
     "index.html": "/Multi-Vendor-Market-Place/index.html",
-    "main.42010cad.css.map": "/Multi-Vendor-Market-Place/static/css/main.42010cad.css.map",
-    "main.d9670e23.js.map": "/Multi-Vendor-Market-Place/static/js/main.d9670e23.js.map",
+    "main.db9dcf01.css.map": "/Multi-Vendor-Market-Place/static/css/main.db9dcf01.css.map",
+    "main.8f37a0ef.js.map": "/Multi-Vendor-Market-Place/static/js/main.8f37a0ef.js.map",
     "787.cda612ba.chunk.js.map": "/Multi-Vendor-Market-Place/static/js/787.cda612ba.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.42010cad.css",
-    "static/js/main.d9670e23.js"
+    "static/css/main.db9dcf01.css",
+    "static/js/main.8f37a0ef.js"
   ]
 }
