@@ -334,7 +334,7 @@ const SellerInbox = ({
   handleImageUpload,
 }) => {
   return (
-    <div className="w-full min-h-full flex flex-col justify-between">
+    <div className="min-w-0 flex-1 w-full min-h-full flex flex-col justify-between">
       {/* message header */}
       <div className="w-full flex p-3 items-center justify-between bg-slate-200">
         <div className="flex">
@@ -377,13 +377,13 @@ const SellerInbox = ({
                 {item.images && (
                   <img
                     src={imageUrl(item.images)}
-                    className="w-[300px] h-[300px] object-cover rounded-[10px] mr-2"
+                    className="h-auto w-full max-w-[300px] rounded-[10px] object-cover mr-2"
                   />
                 )}
                 {item.text !== "" && (
                   <div>
                     <div
-                      className={`w-max p-2 rounded ${
+                      className={`w-max max-w-full break-words p-2 rounded ${
                         item.sender === sellerId ? "bg-[#000]" : "bg-[#38c776]"
                       } text-[#fff] h-min`}
                     >

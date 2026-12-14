@@ -105,21 +105,21 @@ const OrderDetails = () => {
 
   return (
     <div className={`py-4 min-h-screen ${styles.section}`}>
-      <div className="w=full flex items-center justify-between">
+      <div className="flex w-full flex-col items-start gap-3 800px:flex-row 800px:items-center 800px:justify-between">
         <div className="flex items-center">
           <BsFillBagFill size={30} color="crimson" />
-          <h1 className="pl-2 text-[25px]">Order Details</h1>
+          <h1 className="pl-2 text-xl 800px:text-[25px]">Order Details</h1>
         </div>
         <Link to="/dashboard-orders">
           <div
-            className={`${styles.button} !bg-[#fce1e6] !rounded-[4px] text-[#e94560] font-[600] !h-[45px] text-[18px]`}
+            className={`${styles.button} !h-[42px] !w-auto px-4 !bg-[#fce1e6] !rounded-[4px] text-sm font-[600] text-[#e94560] 800px:!h-[45px] 800px:!w-[150px] 800px:text-[18px]`}
           >
             Order List
           </div>
         </Link>
       </div>
 
-      <div className="w-full flex items-center justify-between pt-6">
+      <div className="flex w-full flex-col gap-2 pt-6 800px:flex-row 800px:items-center 800px:justify-between">
         <h5 className="text-[#00000084]">
           order ID: <span>#{data?._id?.slice(0, 8)}</span>
         </h5>
@@ -133,15 +133,15 @@ const OrderDetails = () => {
       <br />
       {data &&
         data?.cart.map((item, index) => (
-          <div className="w-full flex items-start mb-5">
+          <div className="mb-5 flex w-full items-start gap-2">
             <img
               src={imageUrl(item.images[0])}
               alt="Product item order img"
-              className="w-[80x] h-[80px]"
+              className="h-16 w-16 shrink-0 object-cover 800px:h-[80px] 800px:w-[80px]"
             />
-            <div className="w-full">
-              <h5 className="pl-3 text-[20px]">{item.name}</h5>
-              <h5 className="pl-3 text-[20px] text-[#00000091]">
+            <div className="min-w-0 flex-1">
+              <h5 className="break-words pl-1 text-base 800px:pl-3 800px:text-[20px]">{item.name}</h5>
+              <h5 className="pl-1 text-base text-[#00000091] 800px:pl-3 800px:text-[20px]">
                 {formatPrice(getOrderItemPrice(item))} x {item.qty}
               </h5>
             </div>
@@ -161,13 +161,13 @@ const OrderDetails = () => {
         <div className="w-full 800px:w-[60%]">
           <h4 className="pt-3 text-[20px] font-[600]">Shipping Address:</h4>
 
-          <h4 className="pt-3 text-[20px]">
+          <h4 className="break-words pt-3 text-base 800px:text-[20px]">
             {data?.shippingAddress.address1 +
               " " +
               data?.shippingAddress.address2}
           </h4>
-          <h4 className="text-[20px]">{data?.shippingAddress.country}</h4>
-          <h4 className=" text-[20px]">{data?.shippingAddress.city}</h4>
+          <h4 className="text-base 800px:text-[20px]">{data?.shippingAddress.country}</h4>
+          <h4 className="text-base 800px:text-[20px]">{data?.shippingAddress.city}</h4>
 
           <h4 className=" text-[20px]">{data?.user?.phoneNumber}</h4>
         </div>

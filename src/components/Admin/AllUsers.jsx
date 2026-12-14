@@ -363,7 +363,7 @@ const AllUsers = () => {
   );
 
   return (
-    <div className="w-full flex justify-center pt-5">
+    <div className="min-w-0 flex-1 flex justify-center pt-5">
       <div className="w-[97%]">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-5 gap-4">
           <h3 className="text-[22px] font-Poppins">All Accounts</h3>

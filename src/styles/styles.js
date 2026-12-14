@@ -11,8 +11,9 @@ const styles = {
   button:
     "w-[150px] bg-black h-[50px] my-3 flex items-center justify-center rounded-xl cursor-pointer",
   cart_button:
-    "px-[20px] h-[38px] rounded-[20px] bg-[#f63b60] flex items-center justify-center cursor-pointer",
-  cart_button_text: "text-[#fff] text-[16px] font-[600]",
+    "w-[75px] 400px:w-[100px] 800px:w-[150px] px-2 400px:px-4 800px:px-[20px] h-[38px] rounded-[20px] bg-[#f63b60] flex items-center justify-center cursor-pointer",
+  cart_button_text:
+    "text-[#fff] text-[11px] 400px:text-[13px] 800px:text-[16px] font-[600] whitespace-nowrap",
   input: "w-full border p-1 rounded-[5px]",
   activeStatus:
     "w-[10px] h-[10px] rounded-full absolute top-0 right-1 bg-[#40d132]",

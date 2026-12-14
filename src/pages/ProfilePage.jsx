@@ -10,8 +10,8 @@ const ProfilePage = () => {
     return (
         <div>
             <Header />
-            <div className={`${styles.section} flex bg-[#f5f5f5] py-10`}>
-                <div className="w-[50px] 800px:w-[335px] sticky 800px:mt-0 mt-[18%]">
+            <div className={`${styles.section} flex flex-col bg-[#f5f5f5] py-5 800px:flex-row 800px:py-10`}>
+                <div className="w-full 800px:w-[335px] 800px:sticky 800px:top-20">
                     <ProfileSideBar active={active} setActive={setActive} />
                 </div>
                 <ProfileContent active={active} />

@@ -103,7 +103,7 @@ const WithdrawMoney = () => {
   const availableBalance = seller?.availableBalance.toFixed(2);
 
   return (
-    <div className="w-full h-[90vh] p-8">
+    <div className="min-w-0 flex-1 min-h-[90vh] p-4 800px:h-[90vh] 800px:p-8">
       <div className="w-full bg-white h-full rounded flex items-center justify-center flex-col">
         <h5 className="text-[20px] pb-4">
           Available Balance: ${availableBalance}
@@ -300,7 +300,7 @@ const WithdrawMoney = () => {
                         placeholder="Amount..."
                         value={withdrawAmount}
                         onChange={(e) => setWithdrawAmount(e.target.value)}
-                        className="800px:w-[100px] w-[full] border 800px:mr-3 p-1 rounded"
+                        className="w-full border p-1 rounded 800px:mr-3 800px:w-[100px]"
                       />
                       <div
                         className={`${styles.button} !h-[42px] text-white`}

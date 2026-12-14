@@ -41,7 +41,7 @@ const FilterableDataGrid = ({ rows = [], columns = [], ...gridProps }) => {
   );
 
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0 max-w-full overflow-x-auto">
       <div className="flex justify-end pb-2">
         <input
           type="search"

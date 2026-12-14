@@ -132,7 +132,7 @@ const ProductDetails = ({ data }) => {
     <div className="bg-white">
       {data ? (
         <div className={`${styles.section} w-[90%] 800px:w-[80%] `}>
-          <div className="w-full py-5">
+          <div className="w-full min-w-0 py-5">
             <div className="block w-full 800px:flex">
               <div className="w-full 800px:w-[50%]">
                 <img
@@ -140,18 +140,18 @@ const ProductDetails = ({ data }) => {
                   alt=""
                   className="w-[80%]"
                 />
-                <div className="w-full flex">
+                <div className="w-full flex gap-2 overflow-x-auto">
                   {data &&
                     data.images.map((i, index) => (
                       <div
-                        className={`${
+                        className={`shrink-0 ${
                           select === 0 ? "border" : "null"
                         } cursor-pointer`}
                       >
                         <img
                           src={imageUrl(i)}
                           alt=""
-                          className="h-[200px] overflow-hidden mr-3 mt-3"
+                          className="h-20 w-20 object-cover 800px:h-[200px] 800px:w-auto"
                           onClick={() => setSelect(index)}
                         />
                       </div>

@@ -106,7 +106,7 @@ const AllOrders = () => {
             {isLoading ? (
                 <Loader />
             ) : (
-                <div className="w-full mx-8 pt-1 mt-10 bg-white">
+                <div className="min-w-0 flex-1 mx-2 800px:mx-8 pt-1 mt-6 800px:mt-10 bg-white">
                     <FilterableDataGrid
                         rows={row}
                         columns={columns}

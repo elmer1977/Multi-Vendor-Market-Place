@@ -119,7 +119,7 @@ const AllWithdraw = () => {
       });
     });
   return (
-    <div className="w-full flex items-center pt-5 justify-center">
+    <div className="min-w-0 flex-1 flex items-center pt-5 justify-center">
       <div className="w-[95%] bg-white">
         <FilterableDataGrid
           rows={row}

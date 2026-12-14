@@ -108,14 +108,14 @@ const UserOrderDetails = () => {
 
   return (
     <div className={`py-4 min-h-screen ${styles.section}`}>
-      <div className="w=full flex items-center justify-between">
+      <div className="flex w-full items-center justify-between">
         <div className="flex items-center">
           <BsFillBagFill size={30} color="crimson" />
           <h1 className="pl-2 text-[25px]">Order Details</h1>
         </div>
       </div>
 
-      <div className="w-full flex items-center justify-between pt-6">
+      <div className="flex w-full flex-col gap-2 pt-6 800px:flex-row 800px:items-center 800px:justify-between">
         <h5 className="text-[#00000084]">
           order ID: <span>#{data?._id?.slice(0, 8)}</span>
         </h5>
@@ -130,21 +130,21 @@ const UserOrderDetails = () => {
       {data &&
         data?.cart.map((item, index) => {
           return (
-            <div className="w-full flex items-start mb-5">
+            <div className="mb-5 flex w-full flex-wrap items-start gap-2">
               <img
                 src={imageUrl(item.images[0])}
                 alt="Product item order img"
-                className="w-[80x] h-[80px]"
+                className="h-16 w-16 shrink-0 object-cover 800px:h-[80px] 800px:w-[80px]"
               />
-              <div className="w-full">
-                <h5 className="pl-3 text-[20px]">{item.name}</h5>
-                <h5 className="pl-3 text-[20px] text-[#00000091]">
+              <div className="min-w-0 flex-1">
+                <h5 className="break-words pl-1 text-base 800px:pl-3 800px:text-[20px]">{item.name}</h5>
+                <h5 className="pl-1 text-base text-[#00000091] 800px:pl-3 800px:text-[20px]">
                   {formatPrice(getOrderItemPrice(item))} x {item.qty}
                 </h5>
               </div>
               {!item.isReviewed && data?.status === "Delivered" ? (
                 <div
-                  className={`${styles.button} text-[#fff]`}
+                  className={`${styles.button} !h-auto !w-auto basis-full px-3 py-2 text-sm text-[#fff] 800px:basis-auto 800px:!h-[50px] 800px:!w-[150px]`}
                   onClick={() => setOpen(true) || setSelectedItem(item)}
                 >
                   write a review
@@ -156,8 +156,8 @@ const UserOrderDetails = () => {
 
       {/* Review Popup */}
       {open && (
-        <div className="w-full  top-0 left-0 h-screen bg-[#0005] z-50 flex items-center justify-center">
-          <div className="w-[50%] h-min bg-[#fff] shadow rounded-md p-3 ">
+        <div className="fixed inset-0 z-50 flex h-screen w-full items-center justify-center bg-[#0005] p-3">
+          <div className="max-h-[90vh] w-[95%] overflow-y-auto rounded-md bg-[#fff] p-3 shadow 800px:w-[50%]">
             <div className="w-full flex justify-end p-3">
               <RxCross1
                 size={30}
@@ -165,7 +165,7 @@ const UserOrderDetails = () => {
                 className="cursor-pointer"
               />
             </div>
-            <h2 className="text-[30px] font-[500] font-Poppins text-center">
+            <h2 className="text-center font-Poppins text-2xl font-[500] 800px:text-[30px]">
               Give a Review
             </h2>
             <br />
@@ -176,8 +176,8 @@ const UserOrderDetails = () => {
                 className="w-[80px] h-[80px]"
               />
               <div>
-                <div className="pl-3 text-[20px]">{selectedItem?.name}</div>
-                <h4 className="pl-3 text-[20px]">
+                <div className="break-words pl-3 text-base 800px:text-[20px]">{selectedItem?.name}</div>
+                <h4 className="pl-3 text-base 800px:text-[20px]">
                   {formatPrice(getOrderItemPrice(selectedItem))} x {selectedItem?.qty}
                 </h4>
               </div>
@@ -187,7 +187,7 @@ const UserOrderDetails = () => {
             <br />
 
             {/* Rating */}
-            <h5 className="pl-3 text-[20px] font-[500]">
+            <h5 className="pl-3 text-lg font-[500] 800px:text-[20px]">
               Give a Rating <span className="text-red-500">*</span>
             </h5>
             <div className="flex w-fit ml-2 pt-1">
@@ -213,8 +213,8 @@ const UserOrderDetails = () => {
             </div>
             <br />
             {/* Comment */}
-            <div className="w-full ml-3">
-              <label className="block text-[20px] font-[500]">
+            <div className="w-full px-3">
+              <label className="block text-lg font-[500] 800px:text-[20px]">
                 Write a Comment
                 <span className="ml-1 font-[400] text-[16px] text-[#00000052]">
                   (Optional)
@@ -228,11 +228,11 @@ const UserOrderDetails = () => {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="How was your product? write your expresion about it!"
-                className="mt-2 w-[95%] border p-2 outline-none"
+                className="mt-2 w-full border p-2 outline-none"
               ></textarea>
             </div>
             <div
-              className={`${styles.button} text-white text-[20px] ml-3`}
+              className={`${styles.button} !h-[42px] !w-full text-base text-white 800px:text-[20px]`}
               onClick={rating > 1 ? combinedHandler : null}
             >
               Submit

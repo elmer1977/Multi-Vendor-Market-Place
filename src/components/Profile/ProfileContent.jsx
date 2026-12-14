@@ -85,7 +85,7 @@ const ProfileContent = ({ active }) => {
 
 
     return (
-        <div className='w-full'>
+        <div className='min-w-0 w-full flex-1'>
             {/* Profile */}
             {
                 active === 1 && (
