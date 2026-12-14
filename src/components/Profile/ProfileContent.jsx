@@ -723,7 +723,7 @@ const Address = () => {
 
                                         {/* City */}
                                         <div className="w-full pb-2">
-                                            <label className="block pb-2">Choose your City</label>
+                                            <label className="block pb-2">Choose your province</label>
                                             <select
                                                 name=""
                                                 id=""
@@ -732,7 +732,7 @@ const Address = () => {
                                                 className="w-[95%] border h-[40px] rounded-[5px]"
                                             >
                                                 <option value="" className="block border pb-2">
-                                                    choose your city
+                                                    choose your province
                                                 </option>
                                                 {State &&
                                                     State.getStatesOfCountry(country).map((item) => (
