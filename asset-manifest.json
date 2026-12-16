@@ -1,15 +1,15 @@
 {
   "files": {
     "main.css": "/Multi-Vendor-Market-Place/static/css/main.aff8c5e0.css",
-    "main.js": "/Multi-Vendor-Market-Place/static/js/main.ae347c4e.js",
+    "main.js": "/Multi-Vendor-Market-Place/static/js/main.1364f59e.js",
     "static/js/787.cda612ba.chunk.js": "/Multi-Vendor-Market-Place/static/js/787.cda612ba.chunk.js",
     "index.html": "/Multi-Vendor-Market-Place/index.html",
     "main.aff8c5e0.css.map": "/Multi-Vendor-Market-Place/static/css/main.aff8c5e0.css.map",
-    "main.ae347c4e.js.map": "/Multi-Vendor-Market-Place/static/js/main.ae347c4e.js.map",
+    "main.1364f59e.js.map": "/Multi-Vendor-Market-Place/static/js/main.1364f59e.js.map",
     "787.cda612ba.chunk.js.map": "/Multi-Vendor-Market-Place/static/js/787.cda612ba.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.aff8c5e0.css",
-    "static/js/main.ae347c4e.js"
+    "static/js/main.1364f59e.js"
   ]
 }
