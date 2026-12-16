@@ -12,7 +12,10 @@ import {
     loadReadNotificationIds,
     persistReadNotification,
 } from "../../../utils/notificationReadState";
-import { sortOrderNotifications } from "../../../utils/orderNotifications";
+import {
+    ORDER_NOTIFICATION_REFRESH_INTERVAL_MS,
+    sortOrderNotifications,
+} from "../../../utils/orderNotifications";
 
 const DashboardHeader = () => {
     const dispatch = useDispatch();
@@ -29,10 +32,30 @@ const DashboardHeader = () => {
     );
 
     useEffect(() => {
-        if (seller && seller._id) {
-            dispatch(getAllOrdersOfShop(seller._id));
+        if (!seller?._id) {
+            return;
         }
-    }, [dispatch, seller]);
+
+        const refreshOrders = () => {
+            if (document.visibilityState === "visible") {
+                dispatch(getAllOrdersOfShop(seller._id));
+            }
+        };
+
+        dispatch(getAllOrdersOfShop(seller._id));
+        const intervalId = window.setInterval(
+            refreshOrders,
+            ORDER_NOTIFICATION_REFRESH_INTERVAL_MS
+        );
+        window.addEventListener("focus", refreshOrders);
+        document.addEventListener("visibilitychange", refreshOrders);
+
+        return () => {
+            window.clearInterval(intervalId);
+            window.removeEventListener("focus", refreshOrders);
+            document.removeEventListener("visibilitychange", refreshOrders);
+        };
+    }, [dispatch, seller?._id]);
 
     useEffect(() => {
         if (!notificationKey) {

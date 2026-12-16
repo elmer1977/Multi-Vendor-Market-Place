@@ -1,3 +1,5 @@
+export const ORDER_NOTIFICATION_REFRESH_INTERVAL_MS = 30_000;
+
 export const sortOrderNotifications = (orders = []) =>
   [...orders].sort((a, b) => {
     const timeA = Date.parse(a.statusUpdatedAt || a.createdAt || 0) || 0;

@@ -24,7 +24,10 @@ import {
   loadReadNotificationIds,
   persistReadNotification,
 } from "../../utils/notificationReadState";
-import { sortOrderNotifications } from "../../utils/orderNotifications";
+import {
+  ORDER_NOTIFICATION_REFRESH_INTERVAL_MS,
+  sortOrderNotifications,
+} from "../../utils/orderNotifications";
 
 const Header = ({ activeHeading }) => {
   const dispatch = useDispatch();
@@ -73,10 +76,30 @@ const Header = ({ activeHeading }) => {
   };
 
   useEffect(() => {
-    if (isAuthenticated && user && user._id) {
-      dispatch(getAllOrdersOfUser(user._id));
+    if (!isAuthenticated || !user?._id) {
+      return;
     }
-  }, [dispatch, isAuthenticated, user]);
+
+    const refreshOrders = () => {
+      if (document.visibilityState === "visible") {
+        dispatch(getAllOrdersOfUser(user._id));
+      }
+    };
+
+    dispatch(getAllOrdersOfUser(user._id));
+    const intervalId = window.setInterval(
+      refreshOrders,
+      ORDER_NOTIFICATION_REFRESH_INTERVAL_MS
+    );
+    window.addEventListener("focus", refreshOrders);
+    document.addEventListener("visibilitychange", refreshOrders);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", refreshOrders);
+      document.removeEventListener("visibilitychange", refreshOrders);
+    };
+  }, [dispatch, isAuthenticated, user?._id]);
 
   useEffect(() => {
     if (!notificationKey) {
