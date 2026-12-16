@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
 import Store from "./redux/store";
-import { HashRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
   LoginPage,
@@ -58,6 +58,8 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import { registerPushSubscription } from "./utils/push";
 import {
   initializeNativePushListeners,
+  getPendingNotificationPath,
+  clearPendingNotificationPath,
   registerNativePush,
 } from "./utils/nativePush";
 import ProtectedAdminRoute from "./routes/ProtectedAdminRoute";
@@ -70,6 +72,74 @@ import { server } from "./server";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import "./utils/authTokens";
+
+const NativeNotificationRouteHandler = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated, loading: userLoading } = useSelector(
+    (state) => state.user
+  );
+  const { isSeller, isLoading: sellerLoading } = useSelector(
+    (state) => state.seller
+  );
+  const [pendingPath, setPendingPath] = useState(getPendingNotificationPath);
+
+  useEffect(() => {
+    const handleNotificationRoute = () => {
+      setPendingPath(getPendingNotificationPath());
+    };
+
+    window.addEventListener("native-notification-route", handleNotificationRoute);
+    return () =>
+      window.removeEventListener(
+        "native-notification-route",
+        handleNotificationRoute
+      );
+  }, []);
+
+  useEffect(() => {
+    if (!pendingPath) {
+      return;
+    }
+
+    if (pendingPath.startsWith("/user/order/")) {
+      if (userLoading !== false) {
+        return;
+      }
+
+      clearPendingNotificationPath();
+      setPendingPath(null);
+      if (isAuthenticated) {
+        navigate(pendingPath, { replace: true });
+      }
+      return;
+    }
+
+    if (pendingPath.startsWith("/order/")) {
+      if (sellerLoading !== false) {
+        return;
+      }
+
+      clearPendingNotificationPath();
+      setPendingPath(null);
+      if (isSeller) {
+        navigate(pendingPath, { replace: true });
+      }
+      return;
+    }
+
+    clearPendingNotificationPath();
+    setPendingPath(null);
+  }, [
+    isAuthenticated,
+    isSeller,
+    navigate,
+    pendingPath,
+    sellerLoading,
+    userLoading,
+  ]);
+
+  return null;
+};
 
 const App = () => {
   const [stripeApikey, setStripeApiKey] = useState("");
@@ -102,6 +172,7 @@ const App = () => {
 
   return (
     <HashRouter>
+      <NativeNotificationRouteHandler />
       {stripeApikey && (
         <Elements stripe={loadStripe(stripeApikey)}>
           <Routes>

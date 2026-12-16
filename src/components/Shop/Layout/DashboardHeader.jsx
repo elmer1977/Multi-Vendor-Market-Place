@@ -12,6 +12,7 @@ import {
     loadReadNotificationIds,
     persistReadNotification,
 } from "../../../utils/notificationReadState";
+import { sortOrderNotifications } from "../../../utils/orderNotifications";
 
 const DashboardHeader = () => {
     const dispatch = useDispatch();
@@ -22,7 +23,7 @@ const DashboardHeader = () => {
     const notificationKey = seller?._id
         ? `read_shop_notifications_${seller._id}`
         : null;
-    const visibleNotifications = orders || [];
+    const visibleNotifications = sortOrderNotifications(orders || []);
     const unreadNotifications = visibleNotifications.filter(
         (order) => !readNotificationIds.includes(`${order._id}:${order.status}`)
     );
@@ -55,6 +56,26 @@ const DashboardHeader = () => {
         );
         setReadNotificationIds(nextIds);
     };
+
+    const notificationItems = visibleNotifications.length > 0
+        ? visibleNotifications.slice(0, 6).map((order) => (
+            <Link
+                key={order._id}
+                to={`/order/${order._id}`}
+                onClick={() => {
+                    markNotificationRead(order);
+                    setOpenNotifications(false);
+                }}
+                className={`block border-b py-2 text-sm hover:bg-gray-50 ${
+                    !readNotificationIds.includes(`${order._id}:${order.status}`)
+                        ? "font-semibold"
+                        : ""
+                }`}
+            >
+                Order {order._id.slice(-6)}: {order.status}
+            </Link>
+        ))
+        : <p className="py-3 text-sm text-gray-500">No notifications yet.</p>;
 
     return (
         <div className="w-full h-[80px] bg-white shadow sticky top-0 left-0 z-30 flex items-center justify-between px-4">
@@ -92,38 +113,25 @@ const DashboardHeader = () => {
                     <Link to="/dashboard-orders" className="800px:block hidden">
                         <FiPackage color="#555" size={30} className="mx-5 cursor-pointer" />
                     </Link>
-                    <div
-                        className="800px:block hidden relative"
-                        onClick={() => setOpenNotifications((value) => !value)}
-                    >
-                        <AiOutlineBell color="#555" size={30} className="mx-5 cursor-pointer" />
+                    <div className="relative">
+                        <button
+                            type="button"
+                            aria-label={`Notifications${unreadNotifications.length ? `, ${unreadNotifications.length} unread` : ""}`}
+                            aria-expanded={openNotifications}
+                            onClick={() => setOpenNotifications((value) => !value)}
+                            className="relative flex h-10 w-10 items-center justify-center 800px:mx-5"
+                        >
+                            <AiOutlineBell color="#555" size={30} />
                         {unreadNotifications.length > 0 ? (
-                            <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#3bc177] px-1.5 text-[12px] text-white">
+                            <span className="absolute right-0 top-0 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#3bc177] px-1.5 text-[12px] text-white">
                                 {unreadNotifications.length}
                             </span>
                         ) : null}
+                        </button>
                         {openNotifications && (
-                            <div className="absolute right-0 top-10 z-50 w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg">
+                            <div className="fixed right-2 top-[88px] z-[70] w-[calc(100vw-1rem)] max-w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg 800px:absolute 800px:right-0 800px:top-10 800px:z-50 800px:w-80">
                                 <h3 className="border-b pb-2 font-semibold">Notifications</h3>
-                                {visibleNotifications.length > 0 ? visibleNotifications.slice(0, 6).map((order) => (
-                                    <Link
-                                        key={order._id}
-                                        to={`/order/${order._id}`}
-                                        onClick={() => {
-                                            markNotificationRead(order);
-                                            setOpenNotifications(false);
-                                        }}
-                                        className={`block border-b py-2 text-sm hover:bg-gray-50 ${
-                                            !readNotificationIds.includes(`${order._id}:${order.status}`)
-                                                ? "font-semibold"
-                                                : ""
-                                        }`}
-                                    >
-                                        Order {order._id.slice(-6)}: {order.status}
-                                    </Link>
-                                )) : (
-                                    <p className="py-3 text-sm text-gray-500">No notifications yet.</p>
-                                )}
+                                {notificationItems}
                             </div>
                         )}
                     </div>

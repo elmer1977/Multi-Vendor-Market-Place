@@ -1,10 +1,35 @@
 import axios from "axios";
 import { server } from "../server";
 
+const PENDING_NOTIFICATION_PATH_KEY = "pending_native_notification_path";
 let activeAuthType = null;
 let listenersRegistered = false;
 let initializationScheduled = false;
 let messagingReady = false;
+
+export const getNotificationPath = (message) => {
+  const url = message?.data?.url || message?.url;
+  if (typeof url !== "string") {
+    return null;
+  }
+
+  const path = url.startsWith("#") ? url.slice(1) : url;
+  if (
+    !path.startsWith("/") ||
+    path.startsWith("//") ||
+    !/^\/(?:user\/)?order\/[a-zA-Z0-9_-]+$/.test(path)
+  ) {
+    return null;
+  }
+
+  return path;
+};
+
+export const getPendingNotificationPath = () =>
+  window.localStorage.getItem(PENDING_NOTIFICATION_PATH_KEY);
+
+export const clearPendingNotificationPath = () =>
+  window.localStorage.removeItem(PENDING_NOTIFICATION_PATH_KEY);
 
 const getMessagingPlugin = () =>
   window.cordova && window.FirebasexMessaging
@@ -32,16 +57,13 @@ const navigateFromNotification = (message) => {
     return;
   }
 
-  const url = message.data?.url || message.url;
-  if (
-    typeof url !== "string" ||
-    (!url.startsWith("/") && !url.startsWith("#")) ||
-    url.startsWith("//")
-  ) {
+  const path = getNotificationPath(message);
+  if (!path) {
     return;
   }
 
-  window.location.hash = url.startsWith("#") ? url : `#${url}`;
+  window.localStorage.setItem(PENDING_NOTIFICATION_PATH_KEY, path);
+  window.dispatchEvent(new Event("native-notification-route"));
 };
 
 const requestPermissionAndRegister = (messaging) => {

@@ -24,6 +24,7 @@ import {
   loadReadNotificationIds,
   persistReadNotification,
 } from "../../utils/notificationReadState";
+import { sortOrderNotifications } from "../../utils/orderNotifications";
 
 const Header = ({ activeHeading }) => {
   const dispatch = useDispatch();
@@ -45,11 +46,13 @@ const Header = ({ activeHeading }) => {
   const notificationKey = user?._id
     ? `read_user_notifications_${user._id}`
     : null;
-  const visibleNotifications = (orders || []).filter(
-    (order) =>
-      order.status !== "Pending" &&
-      order.status !== "Processing" &&
-      order.status !== "Cancelled"
+  const visibleNotifications = sortOrderNotifications(
+    (orders || []).filter(
+      (order) =>
+        order.status !== "Pending" &&
+        order.status !== "Processing" &&
+        order.status !== "Cancelled"
+    )
   );
   const unreadNotifications = visibleNotifications.filter(
     (order) => !readNotificationIds.includes(`${order._id}:${order.status}`)
@@ -97,6 +100,29 @@ const Header = ({ activeHeading }) => {
     );
     setReadNotificationIds(nextIds);
   };
+
+  const renderNotificationItems = () =>
+    visibleNotifications.length > 0 ? (
+      visibleNotifications.slice(0, 6).map((order) => (
+        <Link
+          key={order._id}
+          to={`/user/order/${order._id}`}
+          onClick={() => {
+            markNotificationRead(order);
+            setOpenNotifications(false);
+          }}
+          className={`block border-b py-2 text-sm hover:bg-gray-50 ${
+            !readNotificationIds.includes(`${order._id}:${order.status}`)
+              ? "font-semibold"
+              : ""
+          }`}
+        >
+          Order {order._id.slice(-6)}: {order.status}
+        </Link>
+      ))
+    ) : (
+      <p className="py-3 text-sm text-gray-500">No notifications yet.</p>
+    );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -224,31 +250,7 @@ const Header = ({ activeHeading }) => {
                 {openNotifications && (
                   <div className="absolute right-0 top-10 z-50 w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg">
                     <h3 className="border-b pb-2 font-semibold">Notifications</h3>
-                    {visibleNotifications.length > 0 ? (
-                      visibleNotifications.slice(0, 6).map((order) => (
-                        <Link
-                          key={order._id}
-                          to={`/user/order/${order._id}`}
-                          onClick={() => {
-                            markNotificationRead(order);
-                            setOpenNotifications(false);
-                          }}
-                          className={`block border-b py-2 text-sm hover:bg-gray-50 ${
-                            !readNotificationIds.includes(
-                              `${order._id}:${order.status}`
-                            )
-                              ? "font-semibold"
-                              : ""
-                          }`}
-                        >
-                          Order {order._id.slice(-6)}: {order.status}
-                        </Link>
-                      ))
-                    ) : (
-                      <p className="py-3 text-sm text-gray-500">
-                        No notifications yet.
-                      </p>
-                    )}
+                    {renderNotificationItems()}
                   </div>
                 )}
               </div>
@@ -318,7 +320,7 @@ const Header = ({ activeHeading }) => {
         className={`${
           active === true ? "shadow-sm fixed top-0 left-0 z-10" : null
         }
-            w-full h-[60px] bg-[#fff] z-50 top-0 left-0 shadow-sm 800px:hidden`}
+            w-full h-[60px] bg-[#fff] z-[60] top-0 left-0 shadow-sm 800px:hidden`}
       >
         <div className="w-full flex items-center justify-between">
           <div>
@@ -338,9 +340,31 @@ const Header = ({ activeHeading }) => {
             </Link>
           </div>
 
-          <div>
+          <div className="flex items-center gap-4 pr-4">
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={`Notifications${unreadNotifications.length ? `, ${unreadNotifications.length} unread` : ""}`}
+                aria-expanded={openNotifications}
+                onClick={() => setOpenNotifications((value) => !value)}
+                className="relative flex h-10 w-10 items-center justify-center"
+              >
+                <AiOutlineBell size={28} color="#555" />
+                {unreadNotifications.length > 0 && (
+                  <span className="absolute right-0 top-0 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#3bc177] px-1 text-[12px] text-white">
+                    {unreadNotifications.length}
+                  </span>
+                )}
+              </button>
+              {openNotifications && (
+                <div className="fixed right-2 top-[68px] z-[70] w-[calc(100vw-1rem)] max-w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg">
+                  <h3 className="border-b pb-2 font-semibold">Notifications</h3>
+                  {renderNotificationItems()}
+                </div>
+              )}
+            </div>
             <div
-              className="relative mr-[20px]"
+              className="relative"
               onClick={() => setOpenCart(true)}
             >
               <AiOutlineShoppingCart size={30} />

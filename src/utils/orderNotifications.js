@@ -1,0 +1,6 @@
+export const sortOrderNotifications = (orders = []) =>
+  [...orders].sort((a, b) => {
+    const timeA = Date.parse(a.statusUpdatedAt || a.createdAt || 0) || 0;
+    const timeB = Date.parse(b.statusUpdatedAt || b.createdAt || 0) || 0;
+    return timeB - timeA;
+  });
