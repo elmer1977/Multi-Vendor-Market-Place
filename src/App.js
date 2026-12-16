@@ -51,7 +51,7 @@ import {
   AdminDashboardWithdraw,
 } from "./routes/AdminRoutes";
 
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { loadSeller, loadUser } from "./redux/actions/user";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -67,6 +67,10 @@ import SellerProtectedRoute from "./routes/SellerProtectedRoute";
 import { ShopHomePage } from "./ShopRoutes";
 import { getAllProducts } from "./redux/actions/product";
 import { getAllEvents } from "./redux/actions/event";
+import {
+  loadSharedCart,
+  SHARED_CART_SYNC_INTERVAL_MS,
+} from "./redux/actions/cart";
 import axios from "axios";
 import { server } from "./server";
 import { Elements } from "@stripe/react-stripe-js";
@@ -169,6 +173,40 @@ const App = () => {
       registerNativePush("shop");
     }
   }, [isAuthenticated, isSeller]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?._id) {
+      return;
+    }
+
+    let refreshInProgress = false;
+    const refreshCart = () => {
+      if (document.visibilityState !== "visible" || refreshInProgress) {
+        return;
+      }
+
+      refreshInProgress = true;
+      Store.dispatch(loadSharedCart()).finally(() => {
+        refreshInProgress = false;
+      });
+    };
+
+    refreshCart();
+    const intervalId = window.setInterval(
+      refreshCart,
+      SHARED_CART_SYNC_INTERVAL_MS
+    );
+    window.addEventListener("focus", refreshCart);
+    document.addEventListener("visibilitychange", refreshCart);
+    document.addEventListener("resume", refreshCart);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", refreshCart);
+      document.removeEventListener("visibilitychange", refreshCart);
+      document.removeEventListener("resume", refreshCart);
+    };
+  }, [isAuthenticated, user?._id]);
 
   return (
     <HashRouter>

@@ -13,12 +13,14 @@ import { TbAddressBook } from "react-icons/tb";
 import axios from "axios";
 import { server } from "../../server";
 import { toast } from "react-toastify";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { clearUserToken } from "../../utils/authTokens";
 import { unregisterNativePush } from "../../utils/nativePush";
+import { clearCart } from "../../redux/actions/cart";
 
 const ProfileSidebar = ({ active, setActive }) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const { user } = useSelector((state) => state.user);
 
@@ -34,11 +36,15 @@ const ProfileSidebar = ({ active, setActive }) => {
         withCredentials: true,
       });
       clearUserToken();
+      dispatch(clearCart());
+      localStorage.removeItem("cartOwnerId");
       toast.success(data.message);
       window.location.reload(true);
       navigate("/login");
     } catch (error) {
       clearUserToken();
+      dispatch(clearCart());
+      localStorage.removeItem("cartOwnerId");
       console.error("User logout failed", error);
     }
   };

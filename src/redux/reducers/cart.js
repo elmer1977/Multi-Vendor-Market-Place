@@ -39,4 +39,14 @@ export const cartReducer = createReducer(initialState, {
       cart: state.cart.filter((i) => i._id !== action.payload),
     };
   },
+
+  syncCart: (state, action) => ({
+    ...state,
+    cart: action.payload,
+  }),
+
+  clearCart: (state) => ({
+    ...state,
+    cart: [],
+  }),
 });

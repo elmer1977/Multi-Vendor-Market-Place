@@ -9,18 +9,20 @@ import {
     useElements,
 } from "@stripe/react-stripe-js";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { server } from "../../server";
 import { toast } from "react-toastify";
 import { RxCross1 } from "react-icons/rx";
 import { formatPrice } from "../../utils/currency";
+import { clearCart } from "../../redux/actions/cart";
 
 
 const Payment = () => {
     const [orderData, setOrderData] = useState(null);
     const [open, setOpen] = useState(false);
     const { user } = useSelector((state) => state.user);
+    const dispatch = useDispatch();
     const navigate = useNavigate();
     const stripe = useStripe();
     const elements = useElements();
@@ -120,7 +122,7 @@ const Payment = () => {
                 setOpen(false);
                 navigate("/order/success");
                 toast.success("Order successful!");
-                localStorage.setItem("cartItems", JSON.stringify([]));
+                dispatch(clearCart());
                 localStorage.setItem("latestOrder", JSON.stringify([]));
                 window.location.reload();
             });
@@ -172,7 +174,7 @@ const Payment = () => {
                             setOpen(false);
                             navigate("/order/success");
                             toast.success("Order successful!");
-                            localStorage.setItem("cartItems", JSON.stringify([]));
+                            dispatch(clearCart());
                             localStorage.setItem("latestOrder", JSON.stringify([]));
                             window.location.reload();
                         });
@@ -204,7 +206,7 @@ const Payment = () => {
                 setOpen(false);
                 navigate("/order/success");
                 toast.success("Order successful!");
-                localStorage.setItem("cartItems", JSON.stringify([]));
+                dispatch(clearCart());
                 localStorage.setItem("latestOrder", JSON.stringify([]));
                 window.location.reload();
             });
