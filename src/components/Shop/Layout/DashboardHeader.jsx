@@ -58,7 +58,7 @@ const DashboardHeader = () => {
     };
 
     const notificationItems = visibleNotifications.length > 0
-        ? visibleNotifications.slice(0, 6).map((order) => (
+        ? visibleNotifications.map((order) => (
             <Link
                 key={order._id}
                 to={`/order/${order._id}`}
@@ -113,7 +113,7 @@ const DashboardHeader = () => {
                     <Link to="/dashboard-orders" className="800px:block hidden">
                         <FiPackage color="#555" size={30} className="mx-5 cursor-pointer" />
                     </Link>
-                    <div className="relative">
+                    <div className="relative mr-4 800px:mr-0">
                         <button
                             type="button"
                             aria-label={`Notifications${unreadNotifications.length ? `, ${unreadNotifications.length} unread` : ""}`}
@@ -131,7 +131,9 @@ const DashboardHeader = () => {
                         {openNotifications && (
                             <div className="fixed right-2 top-[88px] z-[70] w-[calc(100vw-1rem)] max-w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg 800px:absolute 800px:right-0 800px:top-10 800px:z-50 800px:w-80">
                                 <h3 className="border-b pb-2 font-semibold">Notifications</h3>
-                                {notificationItems}
+                                <div className="max-h-[18.5rem] overflow-y-auto overscroll-contain">
+                                    {notificationItems}
+                                </div>
                             </div>
                         )}
                     </div>
