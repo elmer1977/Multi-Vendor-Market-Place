@@ -21,6 +21,8 @@ import Wishlist from "../Wishlist/Wishlist";
 import { RxCross1 } from "react-icons/rx";
 import { getAllOrdersOfUser } from "../../redux/actions/order";
 import {
+  getNotificationReadId,
+  getUnreadNotifications,
   loadReadNotificationIds,
   persistReadNotification,
 } from "../../utils/notificationReadState";
@@ -57,8 +59,9 @@ const Header = ({ activeHeading }) => {
         order.status !== "Cancelled"
     )
   );
-  const unreadNotifications = visibleNotifications.filter(
-    (order) => !readNotificationIds.includes(`${order._id}:${order.status}`)
+  const unreadNotifications = getUnreadNotifications(
+    visibleNotifications,
+    readNotificationIds
   );
 
   // Handle search change
@@ -124,7 +127,7 @@ const Header = ({ activeHeading }) => {
       return;
     }
 
-    const notificationId = `${order._id}:${order.status}`;
+    const notificationId = getNotificationReadId(order);
     const nextIds = persistReadNotification(
       notificationKey,
       notificationId,
@@ -135,7 +138,7 @@ const Header = ({ activeHeading }) => {
 
   const renderNotificationItems = () =>
     visibleNotifications.length > 0 ? (
-      visibleNotifications.slice(0, 6).map((order) => (
+      visibleNotifications.map((order) => (
         <Link
           key={order._id}
           to={`/user/order/${order._id}`}
@@ -144,7 +147,7 @@ const Header = ({ activeHeading }) => {
             setOpenNotifications(false);
           }}
           className={`block border-b py-2 text-sm hover:bg-gray-50 ${
-            !readNotificationIds.includes(`${order._id}:${order.status}`)
+            unreadNotifications.includes(order)
               ? "font-semibold"
               : ""
           }`}
@@ -282,7 +285,9 @@ const Header = ({ activeHeading }) => {
                 {openNotifications && (
                   <div className="absolute right-0 top-10 z-50 w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg">
                     <h3 className="border-b pb-2 font-semibold">Notifications</h3>
-                    {renderNotificationItems()}
+                    <div className="max-h-[18.5rem] overflow-y-auto overscroll-contain">
+                      {renderNotificationItems()}
+                    </div>
                   </div>
                 )}
               </div>
@@ -391,7 +396,9 @@ const Header = ({ activeHeading }) => {
               {openNotifications && (
                 <div className="fixed right-2 top-[68px] z-[70] w-[calc(100vw-1rem)] max-w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg">
                   <h3 className="border-b pb-2 font-semibold">Notifications</h3>
-                  {renderNotificationItems()}
+                  <div className="max-h-[18.5rem] overflow-y-auto overscroll-contain">
+                    {renderNotificationItems()}
+                  </div>
                 </div>
               )}
             </div>
