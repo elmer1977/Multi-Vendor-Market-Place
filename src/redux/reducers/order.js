@@ -20,7 +20,9 @@ export const orderReducer = createReducer(initialState, {
   },
   // get all orders of shop
   getAllOrdersShopRequest: (state) => {
-    state.isLoading = true;
+    if (!state.orders) {
+      state.isLoading = true;
+    }
   },
   getAllOrdersShopSuccess: (state, action) => {
     state.isLoading = false;

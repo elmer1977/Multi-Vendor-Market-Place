@@ -36,13 +36,22 @@ const DashboardHeader = () => {
             return;
         }
 
+        let refreshInProgress = false;
         const refreshOrders = () => {
-            if (document.visibilityState === "visible") {
-                dispatch(getAllOrdersOfShop(seller._id));
+            if (
+                document.visibilityState !== "visible" ||
+                refreshInProgress
+            ) {
+                return;
             }
+
+            refreshInProgress = true;
+            dispatch(getAllOrdersOfShop(seller._id)).finally(() => {
+                refreshInProgress = false;
+            });
         };
 
-        dispatch(getAllOrdersOfShop(seller._id));
+        refreshOrders();
         const intervalId = window.setInterval(
             refreshOrders,
             ORDER_NOTIFICATION_REFRESH_INTERVAL_MS

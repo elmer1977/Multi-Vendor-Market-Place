@@ -80,13 +80,22 @@ const Header = ({ activeHeading }) => {
       return;
     }
 
+    let refreshInProgress = false;
     const refreshOrders = () => {
-      if (document.visibilityState === "visible") {
-        dispatch(getAllOrdersOfUser(user._id));
+      if (
+        document.visibilityState !== "visible" ||
+        refreshInProgress
+      ) {
+        return;
       }
+
+      refreshInProgress = true;
+      dispatch(getAllOrdersOfUser(user._id)).finally(() => {
+        refreshInProgress = false;
+      });
     };
 
-    dispatch(getAllOrdersOfUser(user._id));
+    refreshOrders();
     const intervalId = window.setInterval(
       refreshOrders,
       ORDER_NOTIFICATION_REFRESH_INTERVAL_MS
