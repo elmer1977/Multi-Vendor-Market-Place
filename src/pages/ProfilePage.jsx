@@ -3,10 +3,14 @@ import Header from '../components/Layout/Header'
 import styles from "../styles/styles";
 import ProfileSideBar from "../components/Profile/ProfileSidebar";
 import ProfileContent from "../components/Profile/ProfileContent";
+import { useLocation } from "react-router-dom";
 
 
 const ProfilePage = () => {
-    const [active, setActive] = useState(1);
+    const location = useLocation();
+    const [active, setActive] = useState(() =>
+        new URLSearchParams(location.search).get("section") === "address" ? 7 : 1
+    );
     return (
         <div>
             <Header />

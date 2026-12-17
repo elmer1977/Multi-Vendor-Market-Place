@@ -96,10 +96,10 @@ const Checkout = () => {
                         >
                             Add a saved delivery address to your account before placing an order.{" "}
                             <Link
-                                to="/profile"
+                                to="/profile?section=address"
                                 className="font-semibold underline"
                             >
-                                Go to your profile
+                                Go to My Address
                             </Link>
                         </div>
                     )}
