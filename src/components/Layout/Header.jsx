@@ -25,6 +25,7 @@ import {
   getUnreadNotifications,
   loadReadNotificationIds,
   persistReadNotification,
+  persistReadNotifications,
 } from "../../utils/notificationReadState";
 import {
   ORDER_NOTIFICATION_REFRESH_INTERVAL_MS,
@@ -135,6 +136,34 @@ const Header = ({ activeHeading }) => {
     );
     setReadNotificationIds(nextIds);
   };
+
+  const markAllNotificationsRead = () => {
+    if (!notificationKey || unreadNotifications.length === 0) {
+      return;
+    }
+
+    const notificationIds = visibleNotifications.map(getNotificationReadId);
+    const nextIds = persistReadNotifications(
+      notificationKey,
+      notificationIds,
+      readNotificationIds
+    );
+    setReadNotificationIds(nextIds);
+  };
+
+  const renderNotificationHeader = () => (
+    <div className="flex items-center justify-between border-b pb-2">
+      <h3 className="font-semibold">Notifications</h3>
+      <button
+        type="button"
+        onClick={markAllNotificationsRead}
+        disabled={unreadNotifications.length === 0}
+        className="text-xs font-medium text-[#3bc177] hover:underline disabled:cursor-default disabled:text-gray-400 disabled:no-underline"
+      >
+        Mark all as read
+      </button>
+    </div>
+  );
 
   const renderNotificationItems = () =>
     visibleNotifications.length > 0 ? (
@@ -284,7 +313,7 @@ const Header = ({ activeHeading }) => {
                 ) : null}
                 {openNotifications && (
                   <div className="absolute right-0 top-10 z-50 w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg">
-                    <h3 className="border-b pb-2 font-semibold">Notifications</h3>
+                    {renderNotificationHeader()}
                     <div className="max-h-[18.5rem] overflow-y-auto overscroll-contain">
                       {renderNotificationItems()}
                     </div>
@@ -395,7 +424,7 @@ const Header = ({ activeHeading }) => {
               </button>
               {openNotifications && (
                 <div className="fixed right-2 top-[68px] z-[70] w-[calc(100vw-1rem)] max-w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg">
-                  <h3 className="border-b pb-2 font-semibold">Notifications</h3>
+                  {renderNotificationHeader()}
                   <div className="max-h-[18.5rem] overflow-y-auto overscroll-contain">
                     {renderNotificationItems()}
                   </div>

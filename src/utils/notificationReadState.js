@@ -18,11 +18,19 @@ export const persistReadNotification = (
   notificationId,
   currentIds
 ) => {
+  return persistReadNotifications(storageKey, [notificationId], currentIds);
+};
+
+export const persistReadNotifications = (
+  storageKey,
+  notificationIds,
+  currentIds
+) => {
   const nextIds = [
     ...new Set([
       ...loadReadNotificationIds(storageKey),
       ...currentIds,
-      notificationId,
+      ...notificationIds,
     ]),
   ];
   localStorage.setItem(storageKey, JSON.stringify(nextIds));

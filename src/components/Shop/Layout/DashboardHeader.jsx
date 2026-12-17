@@ -9,8 +9,11 @@ import { backend_url } from "../../../server";
 import { imageUrl } from "../../../utils/imageUrl";
 import { getAllOrdersOfShop } from "../../../redux/actions/order";
 import {
+    getNotificationReadId,
+    getUnreadNotifications,
     loadReadNotificationIds,
     persistReadNotification,
+    persistReadNotifications,
 } from "../../../utils/notificationReadState";
 import {
     ORDER_NOTIFICATION_REFRESH_INTERVAL_MS,
@@ -27,8 +30,9 @@ const DashboardHeader = () => {
         ? `read_shop_notifications_${seller._id}`
         : null;
     const visibleNotifications = sortOrderNotifications(orders || []);
-    const unreadNotifications = visibleNotifications.filter(
-        (order) => !readNotificationIds.includes(`${order._id}:${order.status}`)
+    const unreadNotifications = getUnreadNotifications(
+        visibleNotifications,
+        readNotificationIds
     );
 
     useEffect(() => {
@@ -80,7 +84,7 @@ const DashboardHeader = () => {
             return;
         }
 
-        const notificationId = `${order._id}:${order.status}`;
+        const notificationId = getNotificationReadId(order);
         const nextIds = persistReadNotification(
             notificationKey,
             notificationId,
@@ -88,6 +92,34 @@ const DashboardHeader = () => {
         );
         setReadNotificationIds(nextIds);
     };
+
+    const markAllNotificationsRead = () => {
+        if (!notificationKey || unreadNotifications.length === 0) {
+            return;
+        }
+
+        const notificationIds = visibleNotifications.map(getNotificationReadId);
+        const nextIds = persistReadNotifications(
+            notificationKey,
+            notificationIds,
+            readNotificationIds
+        );
+        setReadNotificationIds(nextIds);
+    };
+
+    const renderNotificationHeader = () => (
+        <div className="flex items-center justify-between border-b pb-2">
+            <h3 className="font-semibold">Notifications</h3>
+            <button
+                type="button"
+                onClick={markAllNotificationsRead}
+                disabled={unreadNotifications.length === 0}
+                className="text-xs font-medium text-[#3bc177] hover:underline disabled:cursor-default disabled:text-gray-400 disabled:no-underline"
+            >
+                Mark all as read
+            </button>
+        </div>
+    );
 
     const notificationItems = visibleNotifications.length > 0
         ? visibleNotifications.map((order) => (
@@ -99,7 +131,7 @@ const DashboardHeader = () => {
                     setOpenNotifications(false);
                 }}
                 className={`block border-b py-2 text-sm hover:bg-gray-50 ${
-                    !readNotificationIds.includes(`${order._id}:${order.status}`)
+                    unreadNotifications.includes(order)
                         ? "font-semibold"
                         : ""
                 }`}
@@ -162,7 +194,7 @@ const DashboardHeader = () => {
                         </button>
                         {openNotifications && (
                             <div className="fixed right-2 top-[88px] z-[70] w-[calc(100vw-1rem)] max-w-80 rounded-md bg-white p-3 text-gray-800 shadow-lg 800px:absolute 800px:right-0 800px:top-10 800px:z-50 800px:w-80">
-                                <h3 className="border-b pb-2 font-semibold">Notifications</h3>
+                                {renderNotificationHeader()}
                                 <div className="max-h-[18.5rem] overflow-y-auto overscroll-contain">
                                     {notificationItems}
                                 </div>
