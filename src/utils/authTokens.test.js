@@ -39,11 +39,15 @@ test("customer sign-in clears seller auth and becomes the active account", () =>
 
 test("logout clears both account modes", () => {
   saveSellerToken("seller-token");
+  window.localStorage.setItem("cartItems", '[{"_id":"stale"}]');
+  window.localStorage.setItem("cartOwnerId", "seller");
   clearAllAuthTokens();
 
   expect(window.localStorage.getItem("auth_token")).toBeNull();
   expect(window.localStorage.getItem("seller_auth_token")).toBeNull();
   expect(window.localStorage.getItem("active_auth_type")).toBeNull();
+  expect(window.localStorage.getItem("cartItems")).toBe("[]");
+  expect(window.localStorage.getItem("cartOwnerId")).toBeNull();
 });
 
 test("startup reconciliation preserves only the marked active mode", () => {

@@ -5,15 +5,22 @@ const SELLER_TOKEN_KEY = "seller_auth_token";
 const ACTIVE_AUTH_TYPE_KEY = "active_auth_type";
 
 export const saveUserToken = (token) => {
+  const previousActiveType = localStorage.getItem(ACTIVE_AUTH_TYPE_KEY);
   localStorage.setItem(USER_TOKEN_KEY, token);
   localStorage.removeItem(SELLER_TOKEN_KEY);
   localStorage.setItem(ACTIVE_AUTH_TYPE_KEY, "user");
+  if (previousActiveType === "shop") {
+    localStorage.setItem("cartItems", JSON.stringify([]));
+    localStorage.removeItem("cartOwnerId");
+  }
 };
 
 export const saveSellerToken = (token) => {
   localStorage.setItem(SELLER_TOKEN_KEY, token);
   localStorage.removeItem(USER_TOKEN_KEY);
   localStorage.setItem(ACTIVE_AUTH_TYPE_KEY, "shop");
+  localStorage.setItem("cartItems", JSON.stringify([]));
+  localStorage.removeItem("cartOwnerId");
 };
 
 export const clearUserToken = () => {
@@ -34,6 +41,8 @@ export const clearAllAuthTokens = () => {
   localStorage.removeItem(USER_TOKEN_KEY);
   localStorage.removeItem(SELLER_TOKEN_KEY);
   localStorage.removeItem(ACTIVE_AUTH_TYPE_KEY);
+  localStorage.setItem("cartItems", JSON.stringify([]));
+  localStorage.removeItem("cartOwnerId");
 };
 
 export const reconcilePersistedAuth = () => {
@@ -45,6 +54,8 @@ export const reconcilePersistedAuth = () => {
     localStorage.removeItem(SELLER_TOKEN_KEY);
   } else if (activeAuthType === "shop") {
     localStorage.removeItem(USER_TOKEN_KEY);
+    localStorage.setItem("cartItems", JSON.stringify([]));
+    localStorage.removeItem("cartOwnerId");
   } else if (userToken && sellerToken) {
     localStorage.removeItem(USER_TOKEN_KEY);
     localStorage.setItem(ACTIVE_AUTH_TYPE_KEY, "shop");

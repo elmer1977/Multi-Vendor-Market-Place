@@ -25,6 +25,11 @@ const getLocalCart = () => {
   }
 };
 
+export const canImportLocalCart = (localOwnerId, userId) =>
+  Boolean(
+    userId && localOwnerId === "guest"
+  );
+
 export const loadSharedCart = () => async (dispatch, getState) => {
   const user = getState().user;
   const userId = user?.isAuthenticated ? user.user?._id : null;
@@ -45,7 +50,7 @@ export const loadSharedCart = () => async (dispatch, getState) => {
       requestVersion === cartSyncVersion &&
       cart.length === 0 &&
       localCart.length > 0 &&
-      (!localOwnerId || localOwnerId === userId)
+      canImportLocalCart(localOwnerId, userId)
     ) {
       const importedCart = await axios.post(
         `${server}/user/cart/import`,
@@ -104,6 +109,7 @@ export const addTocart = (data) => async (dispatch, getState) => {
 
   dispatch({ type: "addToCart", payload: data });
   localStorage.setItem("cartItems", JSON.stringify(getState().cart.cart));
+  localStorage.setItem("cartOwnerId", "guest");
   return data;
 };
 
@@ -135,6 +141,11 @@ export const removeFromCart = (data) => async (dispatch, getState) => {
 
   dispatch({ type: "removeFromCart", payload: data._id });
   localStorage.setItem("cartItems", JSON.stringify(getState().cart.cart));
+  if (getState().cart.cart.length === 0) {
+    localStorage.removeItem("cartOwnerId");
+  } else {
+    localStorage.setItem("cartOwnerId", "guest");
+  }
   return data;
 };
 
@@ -142,4 +153,5 @@ export const clearCart = () => (dispatch) => {
   cartSyncVersion += 1;
   dispatch({ type: "clearCart" });
   localStorage.setItem("cartItems", JSON.stringify([]));
+  localStorage.removeItem("cartOwnerId");
 };
