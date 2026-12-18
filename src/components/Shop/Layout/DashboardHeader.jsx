@@ -14,6 +14,8 @@ import {
     loadReadNotificationIds,
     persistReadNotification,
     persistReadNotifications,
+    saveReadNotificationIdsToServer,
+    syncReadNotificationIds,
 } from "../../../utils/notificationReadState";
 import {
     ORDER_NOTIFICATION_REFRESH_INTERVAL_MS,
@@ -87,7 +89,16 @@ const DashboardHeader = () => {
             return;
         }
 
+        let cancelled = false;
         setReadNotificationIds(loadReadNotificationIds(notificationKey));
+        syncReadNotificationIds("shop", notificationKey).then((ids) => {
+            if (!cancelled) {
+                setReadNotificationIds(ids);
+            }
+        });
+        return () => {
+            cancelled = true;
+        };
     }, [notificationKey]);
 
     const markNotificationRead = (order) => {
@@ -102,6 +113,7 @@ const DashboardHeader = () => {
             readNotificationIds
         );
         setReadNotificationIds(nextIds);
+        saveReadNotificationIdsToServer("shop", nextIds);
     };
 
     const markAllNotificationsRead = () => {
@@ -116,6 +128,7 @@ const DashboardHeader = () => {
             readNotificationIds
         );
         setReadNotificationIds(nextIds);
+        saveReadNotificationIdsToServer("shop", nextIds);
     };
 
     const renderNotificationHeader = () => (

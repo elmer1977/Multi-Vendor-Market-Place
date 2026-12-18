@@ -1,7 +1,13 @@
+jest.mock("axios", () => ({
+  get: jest.fn(),
+  put: jest.fn(),
+}));
+
 import {
   getNotificationReadId,
   getUnreadNotifications,
   loadReadNotificationIds,
+  mergeNotificationReadIds,
   persistReadNotification,
   persistReadNotifications,
 } from "./notificationReadState";
@@ -55,5 +61,14 @@ describe("notification read state", () => {
         loadReadNotificationIds(storageKey)
       )
     ).toEqual([]);
+  });
+
+  it("merges read state across devices without duplicates", () => {
+    expect(
+      mergeNotificationReadIds(
+        ["order-1:Shipped"],
+        ["order-1:Shipped", "order-2:Delivered"]
+      )
+    ).toEqual(["order-1:Shipped", "order-2:Delivered"]);
   });
 });

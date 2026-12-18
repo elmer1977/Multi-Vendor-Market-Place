@@ -14,7 +14,7 @@ import axios from "axios";
 import { server } from "../../server";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
-import { clearUserToken } from "../../utils/authTokens";
+import { clearAllAuthTokens } from "../../utils/authTokens";
 import { unregisterNativePush } from "../../utils/nativePush";
 import { clearCart } from "../../redux/actions/cart";
 
@@ -35,17 +35,19 @@ const ProfileSidebar = ({ active, setActive }) => {
       const { data } = await axios.get(`${server}/user/logout`, {
         withCredentials: true,
       });
-      clearUserToken();
+      clearAllAuthTokens();
       dispatch(clearCart());
       localStorage.removeItem("cartOwnerId");
       toast.success(data.message);
-      window.location.reload(true);
-      navigate("/login");
+      window.location.hash = "/";
+      window.location.reload();
     } catch (error) {
-      clearUserToken();
+      clearAllAuthTokens();
       dispatch(clearCart());
       localStorage.removeItem("cartOwnerId");
       console.error("User logout failed", error);
+      window.location.hash = "/";
+      window.location.reload();
     }
   };
 

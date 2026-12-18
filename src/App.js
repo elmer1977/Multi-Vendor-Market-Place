@@ -76,6 +76,10 @@ import { server } from "./server";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import "./utils/authTokens";
+import {
+  getActiveAuthType,
+  reconcilePersistedAuth,
+} from "./utils/authTokens";
 
 const NativeNotificationRouteHandler = () => {
   const navigate = useNavigate();
@@ -156,9 +160,14 @@ const App = () => {
   }
 
   useEffect(() => {
+    reconcilePersistedAuth();
+    const activeAuthType = getActiveAuthType();
     initializeNativePushListeners();
-    Store.dispatch(loadUser());
-    Store.dispatch(loadSeller());
+    if (activeAuthType === "user") {
+      Store.dispatch(loadUser());
+    } else if (activeAuthType === "shop") {
+      Store.dispatch(loadSeller());
+    }
     Store.dispatch(getAllProducts());
     Store.dispatch(getAllEvents());
     getStripeApikey();
