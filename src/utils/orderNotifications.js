@@ -6,3 +6,6 @@ export const sortOrderNotifications = (orders = []) =>
     const timeB = Date.parse(b.statusUpdatedAt || b.createdAt || 0) || 0;
     return timeB - timeA;
   });
+
+export const getCustomerOrderNotifications = (orders = []) =>
+  sortOrderNotifications(orders.filter((order) => order.status !== "Pending"));

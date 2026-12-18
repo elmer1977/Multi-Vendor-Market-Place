@@ -66,6 +66,11 @@ const navigateFromNotification = (message) => {
   window.dispatchEvent(new Event("native-notification-route"));
 };
 
+const handleMessageReceived = (message) => {
+  window.dispatchEvent(new Event("native-notification-received"));
+  navigateFromNotification(message);
+};
+
 const requestPermissionAndRegister = (messaging) => {
   if (!activeAuthType) {
     return;
@@ -98,7 +103,7 @@ const initializeMessaging = () => {
       (error) => console.error("FCM token refresh failed", error)
     );
     messaging.onMessageReceived(
-      navigateFromNotification,
+      handleMessageReceived,
       (error) => console.error("FCM message handling failed", error)
     );
     listenersRegistered = true;

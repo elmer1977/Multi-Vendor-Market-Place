@@ -4,7 +4,10 @@ jest.mock("axios", () => ({
 }));
 
 import { getNotificationPath } from "./nativePush";
-import { sortOrderNotifications } from "./orderNotifications";
+import {
+  getCustomerOrderNotifications,
+  sortOrderNotifications,
+} from "./orderNotifications";
 
 test("extracts customer and seller order paths from notification payloads", () => {
   expect(
@@ -34,5 +37,20 @@ test("sorts recent status updates before older order notifications", () => {
   expect(sorted.map((order) => order._id)).toEqual([
     "recent-update",
     "old-order",
+  ]);
+});
+
+test("customer bell includes processing and cancelled orders, but not pending orders", () => {
+  const notifications = getCustomerOrderNotifications([
+    { _id: "pending", status: "Pending" },
+    { _id: "processing", status: "Processing" },
+    { _id: "cancelled", status: "Cancelled" },
+    { _id: "shipped", status: "Shipping" },
+  ]);
+
+  expect(notifications.map((order) => order._id)).toEqual([
+    "processing",
+    "cancelled",
+    "shipped",
   ]);
 });

@@ -29,7 +29,7 @@ import {
 } from "../../utils/notificationReadState";
 import {
   ORDER_NOTIFICATION_REFRESH_INTERVAL_MS,
-  sortOrderNotifications,
+  getCustomerOrderNotifications,
 } from "../../utils/orderNotifications";
 
 const Header = ({ activeHeading }) => {
@@ -52,14 +52,7 @@ const Header = ({ activeHeading }) => {
   const notificationKey = user?._id
     ? `read_user_notifications_${user._id}`
     : null;
-  const visibleNotifications = sortOrderNotifications(
-    (orders || []).filter(
-      (order) =>
-        order.status !== "Pending" &&
-        order.status !== "Processing" &&
-        order.status !== "Cancelled"
-    )
-  );
+  const visibleNotifications = getCustomerOrderNotifications(orders || []);
   const unreadNotifications = getUnreadNotifications(
     visibleNotifications,
     readNotificationIds
@@ -85,9 +78,9 @@ const Header = ({ activeHeading }) => {
     }
 
     let refreshInProgress = false;
-    const refreshOrders = () => {
+    const refreshOrders = (force = false) => {
       if (
-        document.visibilityState !== "visible" ||
+        (!force && document.visibilityState !== "visible") ||
         refreshInProgress
       ) {
         return;
@@ -98,6 +91,7 @@ const Header = ({ activeHeading }) => {
         refreshInProgress = false;
       });
     };
+    const refreshAfterNativeNotification = () => refreshOrders(true);
 
     refreshOrders();
     const intervalId = window.setInterval(
@@ -105,12 +99,22 @@ const Header = ({ activeHeading }) => {
       ORDER_NOTIFICATION_REFRESH_INTERVAL_MS
     );
     window.addEventListener("focus", refreshOrders);
+    window.addEventListener(
+      "native-notification-received",
+      refreshAfterNativeNotification
+    );
     document.addEventListener("visibilitychange", refreshOrders);
+    document.addEventListener("resume", refreshAfterNativeNotification);
 
     return () => {
       window.clearInterval(intervalId);
       window.removeEventListener("focus", refreshOrders);
+      window.removeEventListener(
+        "native-notification-received",
+        refreshAfterNativeNotification
+      );
       document.removeEventListener("visibilitychange", refreshOrders);
+      document.removeEventListener("resume", refreshAfterNativeNotification);
     };
   }, [dispatch, isAuthenticated, user?._id]);
 
