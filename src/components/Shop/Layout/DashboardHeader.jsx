@@ -20,7 +20,6 @@ import {
 import {
     ORDER_NOTIFICATION_REFRESH_INTERVAL_MS,
     buildOrderNotifications,
-    sortOrderNotifications,
 } from "../../../utils/orderNotifications";
 
 const DashboardHeader = () => {
