@@ -19,6 +19,7 @@ import {
 } from "../../../utils/notificationReadState";
 import {
     ORDER_NOTIFICATION_REFRESH_INTERVAL_MS,
+    buildOrderNotifications,
     sortOrderNotifications,
 } from "../../../utils/orderNotifications";
 
@@ -31,7 +32,7 @@ const DashboardHeader = () => {
     const notificationKey = seller?._id
         ? `read_shop_notifications_${seller._id}`
         : null;
-    const visibleNotifications = sortOrderNotifications(orders || []);
+    const visibleNotifications = buildOrderNotifications(orders || [], "seller");
     const unreadNotifications = getUnreadNotifications(
         visibleNotifications,
         readNotificationIds
@@ -148,7 +149,7 @@ const DashboardHeader = () => {
     const notificationItems = visibleNotifications.length > 0
         ? visibleNotifications.map((order) => (
             <Link
-                key={order._id}
+                key={order.eventId || `${order._id}:${order.status}:${order.createdAt || ""}`}
                 to={`/order/${order._id}`}
                 onClick={() => {
                     markNotificationRead(order);
@@ -160,7 +161,7 @@ const DashboardHeader = () => {
                         : ""
                 }`}
             >
-                Order {order._id.slice(-6)}: {order.status}
+                {order.body || `Order ${order._id.slice(-6)}: ${order.status}`}
             </Link>
         ))
         : <p className="py-3 text-sm text-gray-500">No notifications yet.</p>;

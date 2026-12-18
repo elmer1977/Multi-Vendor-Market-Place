@@ -186,7 +186,7 @@ const Header = ({ activeHeading }) => {
     visibleNotifications.length > 0 ? (
       visibleNotifications.map((order) => (
         <Link
-          key={order._id}
+          key={order.eventId || `${order._id}:${order.status}:${order.createdAt || ""}`}
           to={`/user/order/${order._id}`}
           onClick={() => {
             markNotificationRead(order);
@@ -198,7 +198,7 @@ const Header = ({ activeHeading }) => {
               : ""
           }`}
         >
-          Order {order._id.slice(-6)}: {order.status}
+          {order.body || `Order ${order._id.slice(-6)}: ${order.status}`}
         </Link>
       ))
     ) : (

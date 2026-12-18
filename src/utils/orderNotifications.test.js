@@ -5,6 +5,7 @@ jest.mock("axios", () => ({
 
 import { getNotificationPath } from "./nativePush";
 import {
+  buildOrderNotifications,
   getCustomerOrderNotifications,
   sortOrderNotifications,
 } from "./orderNotifications";
@@ -52,5 +53,37 @@ test("customer bell includes processing and cancelled orders, but not pending or
     "processing",
     "cancelled",
     "shipped",
+  ]);
+});
+
+test("shows separate notification history entries for the same order", () => {
+  const notifications = buildOrderNotifications([
+    {
+      _id: "order-1",
+      status: "Shipping",
+      statusUpdatedAt: "2026-12-18T10:00:00Z",
+      notificationHistory: [
+        {
+          eventId: "order-1:Processing:1",
+          audience: "customer",
+          status: "Processing",
+          body: "Your order is Processing",
+          createdAt: "2026-12-18T08:00:00Z",
+        },
+        {
+          eventId: "order-1:Shipping:2",
+          audience: "customer",
+          status: "Shipping",
+          body: "Your order is Shipping",
+          createdAt: "2026-12-18T10:00:00Z",
+        },
+      ],
+    },
+  ], "customer");
+
+  expect(notifications).toHaveLength(2);
+  expect(notifications.map((item) => item.status)).toEqual([
+    "Shipping",
+    "Processing",
   ]);
 });

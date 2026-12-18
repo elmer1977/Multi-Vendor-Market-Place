@@ -2,7 +2,9 @@ import axios from "axios";
 import { server } from "../server";
 
 export const getNotificationReadId = (notification) =>
-  `${notification._id}:${notification.status}`;
+  notification.eventId
+    ? `${notification.eventId}`
+    : `${notification._id}:${notification.status}:${notification.statusUpdatedAt || notification.createdAt || ""}`;
 
 export const getUnreadNotifications = (notifications, readIds) =>
   notifications.filter(
